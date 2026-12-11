@@ -2310,7 +2310,8 @@ function downloadApp(){
   const clone=document.documentElement.cloneNode(true);
   clone.querySelectorAll('.eb,.nwl,.dp,.draw-preview,#ghost').forEach(el=>el.remove());
   const toasts=clone.querySelector('#toasts');if(toasts) toasts.innerHTML='';
-  ['calh','tlabs','dcols','tlist','tabout','tabstats'].forEach(id=>{const el=clone.querySelector('#'+id);if(el)el.innerHTML='';});
+  ['tlabs','dcols','tlist','tabout','tabstats'].forEach(id=>{const el=clone.querySelector('#'+id);if(el)el.innerHTML='';});
+  const ch=clone.querySelector('#calh');if(ch) ch.querySelectorAll('.dh').forEach(el=>el.remove());
   clone.querySelectorAll('.ov').forEach(el=>el.classList.remove('vis'));
   clone.querySelectorAll('#kairosEmbed').forEach(el=>el.remove());
   clone.querySelectorAll('script[data-goatcounter]').forEach(el=>el.remove());
@@ -2507,9 +2508,6 @@ function restoreLocal(){
     return true;
   }catch{ return false; }
 }
-let _embedded=false;
-if(window.KAIROS_EMBED){applyLoaded(window.KAIROS_EMBED);_embedded=true;}
-const _restored=_embedded?false:restoreLocal();
 setInterval(persistNow,3000);
 window.addEventListener('beforeunload',persistNow);
 
@@ -2646,6 +2644,13 @@ function applySettings(){
 }
 
 // ── INIT ───────────────────────────────────────────────────────────────────
+let _embedded=false,_restored=false;
+try{
+  if(window.KAIROS_EMBED){applyLoaded(window.KAIROS_EMBED);_embedded=true;}
+}catch(e){console.warn('Embed load failed',e);}
+if(!_embedded){
+  try{_restored=restoreLocal();}catch(e){console.warn('Autosave restore failed',e);}
+}
 rCatSw('Work');
 document.querySelector('.rec-tog button[data-v=""]').classList.add('sel');
 applyLang();

@@ -10,3 +10,12 @@ as favicon + toolbar logo.
   inside a ring. Tagline: WEEKLY SCHEDULER.
 - **logo-c-horizon.svg** — "L'horizon": a rising sun over the day's line, gradient
   orange. Tagline: LE BON MOMENT.
+
+## A+B hybrids (requested)
+
+- **logo-d-fusion.svg** — A's gradient ring + B's clock-hand K, with A's glowing
+  "instant" dot on the upper hand. Tagline: SAISIR L'INSTANT.
+- **logo-e-fusion2.svg** — B's K over a dark ring with a gradient arc (progress /
+  week passing), monochrome K, orange accent hand + instant dot. Tagline: WEEKLY SCHEDULER.
+- **logo-f-icon.svg** — icon-only square version of the D fusion, ready to use as
+  favicon / app icon.
