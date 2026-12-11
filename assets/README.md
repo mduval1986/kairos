@@ -1,4 +1,9 @@
-# Kairos — logo proposals
+# Kairos — logo
+
+**Chosen: D (`logo-d-fusion.svg`) as the main identity, F (`logo-f-icon.svg`) as the icon.**
+Both are integrated in `index.html`: favicon (data URI, works offline), toolbar
+logo, PDF export header, and every downloaded app file inherits them.
+The other files below are kept as archive of the exploration.
 
 Three directions, all on the app's dark background with the orange accent (#e05a2b).
 Open the .svg files in a browser to preview. The chosen concept will be integrated

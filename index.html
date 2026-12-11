@@ -6,6 +6,7 @@
 <title>Kairos — Weekly Scheduler</title>
 <meta name="description" content="Kairos is a beautiful weekly scheduler with drag-and-drop, recurring events, and calendar export. A fork of Chronos by Aleksei Avgustin.">
 <meta name="author" content="Aleksei Avgustin">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22128%22%20height%3D%22128%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g3%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23F2A028%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e05a2b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%230a0a09%22%2F%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2264%22%20r%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22url%28%23g3%29%22%20stroke-width%3D%225%22%2F%3E%3Cline%20x1%3D%2254%22%20y1%3D%2236%22%20x2%3D%2254%22%20y2%3D%2292%22%20stroke%3D%22%23f8f6f1%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2254%22%20y1%3D%2264%22%20x2%3D%2284%22%20y2%3D%2245%22%20stroke%3D%22%23F2A028%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2254%22%20y1%3D%2264%22%20x2%3D%2286%22%20y2%3D%2286%22%20stroke%3D%22%23e05a2b%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2264%22%20r%3D%225%22%20fill%3D%22%23f8f6f1%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2245%22%20r%3D%228%22%20fill%3D%22%23e05a2b%22%20stroke%3D%22%230a0a09%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;700&family=Space+Grotesk:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +38,8 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 /* ── TOOLBAR ──────────────────────────────────────────────────────────── */
 #tb{height:52px;background:#0f0f0e;border-bottom:1px solid var(--cln);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0;z-index:100}
 .tb-l{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden}
-.logo{font-family:'Instrument Serif',serif;font-size:19px;color:var(--wht);letter-spacing:-.5px;white-space:nowrap;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Instrument Serif',serif;font-size:19px;color:var(--wht);letter-spacing:-.5px;white-space:nowrap;flex-shrink:0}
+.logo-ic{width:24px;height:24px;flex-shrink:0}
 .logo em{color:var(--acc);font-style:italic}
 .proj{background:none;border:none;border-bottom:1px solid #3a3830;color:#b3b0a5;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 4px;outline:none;letter-spacing:.8px;text-transform:uppercase;width:130px;transition:border-color .2s;flex-shrink:0}
 .proj:focus{border-color:var(--acc);color:var(--wht)}
@@ -369,7 +371,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 
 <div id="tb">
   <div class="tb-l">
-    <div class="logo">Kair<em>os</em></div>
+    <div class="logo"><svg class="logo-ic" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="lgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2A028"/><stop offset="1" stop-color="#e05a2b"/></linearGradient></defs><circle cx="64" cy="64" r="40" fill="none" stroke="url(#lgf)" stroke-width="8"/><line x1="54" y1="36" x2="54" y2="92" stroke="#f8f6f1" stroke-width="7" stroke-linecap="round"/><line x1="54" y1="64" x2="84" y2="45" stroke="#F2A028" stroke-width="7" stroke-linecap="round"/><line x1="54" y1="64" x2="86" y2="86" stroke="#e05a2b" stroke-width="7" stroke-linecap="round"/><circle cx="54" cy="64" r="6" fill="#f8f6f1"/><circle cx="84" cy="45" r="9" fill="#e05a2b"/></svg>Kair<em>os</em></div>
     <div class="vsep"></div>
     <input class="proj" id="projName" placeholder="PROJECT" value="MY SCHEDULE">
     <div class="vsep"></div>
@@ -2455,7 +2457,7 @@ h1{font-family:'Instrument Serif',serif;font-size:22px;margin-bottom:4px;color:#
 footer{margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#aaa;text-align:right}
 @media print{body{padding:8px}@page{margin:10mm;size:A4 ${orient}}}
 </style></head><body>
-<h1>${title}</h1>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 128 128"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2A028"/><stop offset="1" stop-color="#e05a2b"/></linearGradient></defs><rect width="38" height="38" rx="28" fill="#0a0a09"/><circle cx="64" cy="64" r="40" fill="none" stroke="url(#g3)" stroke-width="5"/><line x1="54" y1="36" x2="54" y2="92" stroke="#f8f6f1" stroke-width="6" stroke-linecap="round"/><line x1="54" y1="64" x2="84" y2="45" stroke="#F2A028" stroke-width="6" stroke-linecap="round"/><line x1="54" y1="64" x2="86" y2="86" stroke="#e05a2b" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="64" r="5" fill="#f8f6f1"/><circle cx="84" cy="45" r="8" fill="#e05a2b" stroke="#0a0a09" stroke-width="3"/></svg><h1 style="margin:0">${title}</h1></div>
 <div class="sub">${wLabel}</div>
 ${calh.outerHTML}
 ${calgrid.outerHTML}
