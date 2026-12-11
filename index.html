@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0a0a09;--cal:#0d0d0c;--cgl:#1a1a17;--cln:#252420;--ctx:#5a5950;--ctm:#383730;
+  --bg:#0a0a09;--cal:#0d0d0c;--cgl:#1a1a17;--cln:#2e2c28;--ctx:#b3b0a5;--ctm:#a8a599;
   --pan:#f2f0eb;--pan2:#e8e5de;--pt:#1c1b17;--pm:#9a9890;
   --acc:#e05a2b;--acc2:#c04e23;--accg:rgba(224,90,43,.15);
   --lck:#4a9eff;--wht:#f8f6f1;--divc:#d4d0c8;
@@ -39,7 +39,7 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 .tb-l{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden}
 .logo{font-family:'Instrument Serif',serif;font-size:19px;color:var(--wht);letter-spacing:-.5px;white-space:nowrap;flex-shrink:0}
 .logo em{color:var(--acc);font-style:italic}
-.proj{background:none;border:none;border-bottom:1px solid #2e2c28;color:#666;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 4px;outline:none;letter-spacing:.8px;text-transform:uppercase;width:130px;transition:border-color .2s;flex-shrink:0}
+.proj{background:none;border:none;border-bottom:1px solid #3a3830;color:#b3b0a5;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 4px;outline:none;letter-spacing:.8px;text-transform:uppercase;width:130px;transition:border-color .2s;flex-shrink:0}
 .proj:focus{border-color:var(--acc);color:var(--wht)}
 .vsep{width:1px;height:22px;background:var(--cln);flex-shrink:0}
 .xbtn{background:none;border:1px solid var(--cln);color:#666;font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:5px}
@@ -52,12 +52,12 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 .tb-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .arr{width:28px;height:28px;background:none;border:1px solid var(--cln);border-radius:6px;color:#666;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s}
 .arr:hover{border-color:#555;color:var(--wht)}
-.todaybtn{font-family:'JetBrains Mono',monospace;font-size:10px;background:none;border:1px solid var(--cln);border-radius:6px;color:#666;padding:5px 10px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:all .15s}
+.todaybtn{font-family:'JetBrains Mono',monospace;font-size:10px;background:none;border:1px solid #3a3830;border-radius:6px;color:#b3b0a5;padding:5px 10px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:all .15s}
 .todaybtn:hover{border-color:#555;color:var(--wht)}
-#wlabel{font-family:'JetBrains Mono',monospace;font-size:10px;color:#555;text-align:center;letter-spacing:.3px;white-space:nowrap}
+#wlabel{font-family:'JetBrains Mono',monospace;font-size:11px;color:#b3b0a5;text-align:center;letter-spacing:.3px;white-space:nowrap}
 #wlabel em{color:#666;font-style:normal;margin-left:6px}
 .wtog{display:flex;background:var(--bg);border:1px solid var(--cln);border-radius:6px;overflow:hidden}
-.wtog button{background:none;border:none;color:#555;font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 10px;cursor:pointer;transition:all .15s;letter-spacing:.5px}
+.wtog button{background:none;border:none;color:#8a887c;font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 10px;cursor:pointer;transition:all .15s;letter-spacing:.5px}
 .wtog button.on{background:#1e1d1a;color:var(--wht)}
 
 /* ── MAIN ─────────────────────────────────────────────────────────────── */
@@ -66,8 +66,8 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 #calh{display:flex;background:#090908;border-bottom:1px solid var(--cln);flex-shrink:0}
 .tgut{width:52px;flex-shrink:0}
 .dh{flex:1;padding:8px 6px 6px;text-align:center;border-left:1px solid var(--cln);position:relative}
-.dh-n{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ctx);text-transform:uppercase;letter-spacing:1px}
-.dh-d{font-family:'Instrument Serif',serif;font-size:20px;color:#3a3930;margin-top:1px}
+.dh-n{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ctx);text-transform:uppercase;letter-spacing:1px}
+.dh-d{font-family:'Instrument Serif',serif;font-size:21px;color:var(--wht);margin-top:1px}
 .dh-bar{height:3px;border-radius:2px;margin:4px 4px 0;overflow:hidden;background:var(--cln);display:flex}
 .dh-bar-seg{height:100%;transition:width .3s}
 .dh.today .dh-n,.dh.today .dh-d{color:var(--acc)}
@@ -78,7 +78,7 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 #calgrid{display:flex}
 #tlabs{width:52px;flex-shrink:0;position:sticky;left:0;z-index:5;background:var(--cal)}
 .tl{height:80px;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 8px 0 0}
-.tl span{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ctm);letter-spacing:.3px}
+.tl span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ctm);letter-spacing:.3px}
 #dcols{flex:1;display:flex;cursor:crosshair}
 .dcol{flex:1;border-left:1px solid var(--cln);position:relative;min-width:0;cursor:crosshair}
 .hrow{height:80px;border-bottom:1px solid var(--cln)}
@@ -380,8 +380,9 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <div class="vsep"></div>
     <button class="xbtn" id="saveBtn">💾 Save</button>
     <button class="xbtn" id="dlBtn" title="Download schedule as a file">⬇ File</button>
+    <button class="xbtn" id="appBtn" title="Download the app with this schedule — double-click the file to open it">⬇ App</button>
     <button class="xbtn" id="loadBtn">📂 Load</button>
-    <button class="xbtn" id="icsBtn">📅 Apple Cal</button>
+    <button class="xbtn" id="icsBtn">📅 ICS</button>
     <button class="xbtn" id="pdfBtn">📄 PDF</button>
     <button class="xbtn" id="notifBtn" title="Enable browser reminders (10 min before each event)">🔕</button>
     <button class="xbtn" onclick="openM('modKeys')" title="Keyboard shortcuts (?)">⌨</button>
@@ -547,7 +548,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
       <div style="font-size:24px;flex-shrink:0;margin-top:2px">💾</div>
       <div>
         <div style="font-weight:600;margin-bottom:3px">Save & export</div>
-        <div style="color:var(--pm)"><strong>Save</strong> produces a code you can paste back into Load on any device. <strong>Apple Cal</strong> exports a date-range .ics file for import into any calendar app. <strong>PDF</strong> opens a print-ready view.</div>
+        <div style="color:var(--pm)"><strong>Save</strong> produces a code you can paste back into Load on any device. <strong>ICS</strong> exports a date-range .ics file for import into Apple Calendar, Google Calendar or Outlook. <strong>PDF</strong> opens a print-ready view.</div>
       </div>
     </div>
 
@@ -795,7 +796,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 <!-- ICS EXPORT MODAL -->
 <div class="ov" id="modICS">
 <div class="modal">
-  <h2>Export to Apple Calendar</h2>
+  <h2>Export ICS</h2>
   <p class="modal-sub">Set the date range. Recurring events expand into individual occurrences.</p>
   <div class="frow">
     <div class="fg">
@@ -938,6 +939,15 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
   <p class="modal-sub">Weekend visibility and typography. Saved with your schedule.</p>
   <div class="frow" style="margin-bottom:10px">
     <div class="fg" style="flex:1">
+      <label class="fl">Language / Langue</label>
+      <select class="fi" id="setLang" style="cursor:pointer">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+  </div>
+  <div class="frow" style="margin-bottom:10px">
+    <div class="fg" style="flex:1">
       <label class="fl">Weekend</label>
       <select class="fi" id="setWe" style="cursor:pointer">
         <option value="1">Show Saturday & Sunday (7 days)</option>
@@ -1043,8 +1053,8 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 // ── CONSTANTS ──────────────────────────────────────────────────────────────
 const HPX=80, SNAP=15, THRESH=5;
 let HS=6, HE=24; // adjustable calendar hours
-const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let CATS=[
   {id:'Work',     c:'#4A8DEF'},
   {id:'Personal', c:'#D96B8B'},
@@ -1125,11 +1135,12 @@ function redo(){
 
 // ── TOAST ──────────────────────────────────────────────────────────────────
 function toast(msg,type=''){
-  const t=document.createElement('div');
-  t.className=`toast ${type}`;t.textContent=msg;
-  document.getElementById('toasts').appendChild(t);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
-  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),350);},2600);
+  msg=t(msg);
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),350);},2600);
 }
 
 // ── RECURRING HELPERS ──────────────────────────────────────────────────────
@@ -1261,7 +1272,7 @@ function mkBlock(ev,di){
 function rTasks(){
   const c=document.getElementById('tlist');c.innerHTML='';
   if(!S.tasks.length){
-    c.innerHTML=`<div class="emsg"><div class="ei">📋</div><p>No tasks yet.<br>Hit <kbd>N</kbd> or the button below.</p></div>`;
+    c.innerHTML=`<div class="emsg"><div class="ei">📋</div><p>${t('No tasks yet.')}<br>${t('Hit <kbd>N</kbd> or the button below.')}</p></div>`;
     return;
   }
   S.tasks.forEach(t=>{
@@ -1337,7 +1348,7 @@ function rOutline(){
     });
     c.appendChild(sec);
   });
-  if(!any) c.innerHTML+='<div class="emsg"><div class="ei">📆</div><p>No events this week.</p></div>';
+  if(!any) c.innerHTML+='<div class="emsg"><div class="ei">📆</div><p>'+t('No events this week.')+'</p></div>';
 }
 
 // ── STATS + SETTINGS ──────────────────────────────────────────────────────
@@ -1367,12 +1378,12 @@ function rStats(){
   // ── header ──
   const hd=document.createElement('div');
   hd.innerHTML=`<div class="stats-total">${th?th+'h':''}${tm?` ${tm}m`:''||'0h'}</div>
-    <div class="stats-sub">SCHEDULED THIS WEEK &nbsp;·&nbsp; <span style="color:${goalPct>=100?'#E85D4A':goalPct>=80?'#F2A028':'var(--acc)'}">${goalPct}%</span> OF ${dayGoalHours*7}h WEEKLY GOAL</div>`;
+    <div class="stats-sub">${t('SCHEDULED THIS WEEK')} &nbsp;·&nbsp; <span style="color:${goalPct>=100?'#E85D4A':goalPct>=80?'#F2A028':'var(--acc)'}">${goalPct}%</span> OF ${dayGoalHours*7}h WEEKLY GOAL</div>`;
   c.appendChild(hd);
 
   // ── BY CATEGORY bars ──
   const catSec=document.createElement('div');catSec.style.marginBottom='18px';
-  catSec.innerHTML=`<div class="stats-sec-h" style="margin-bottom:12px">BY CATEGORY</div>`;
+  catSec.innerHTML=`<div class="stats-sec-h" style="margin-bottom:12px">${t('BY CATEGORY')}</div>`;
   const maxCat=Math.max(...Object.values(catMins),1);
   CATS.forEach(ct=>{
     if(!catMins[ct.id]) return;
@@ -1385,7 +1396,7 @@ function rStats(){
 
   // ── BY DAY ──
   const daysSec=document.createElement('div');daysSec.style.marginBottom='20px';
-  daysSec.innerHTML=`<div class="stats-sec-h" style="margin-bottom:12px">BY DAY</div>`;
+  daysSec.innerHTML=`<div class="stats-sec-h" style="margin-bottom:12px">${t('BY DAY')}</div>`;
   const grid=document.createElement('div');grid.className='stats-days';
   const maxDay=Math.max(...dayMins,1);
   dayMins.forEach((m,i)=>{
@@ -1406,14 +1417,14 @@ function rStats(){
   const goalBtn=document.createElement('button');
   goalBtn.className='btn btn-s';
   goalBtn.style.cssText='width:100%;margin-bottom:16px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:7px';
-  goalBtn.innerHTML=`⏱ Daily target: <strong>${dayGoalHours}h</strong>`;
+  goalBtn.innerHTML=`⏱ ${t('Daily target:')} <strong>${dayGoalHours}h</strong>`;
   goalBtn.onclick=openGoalPopup;
   c.appendChild(goalBtn);
 
   const hrBtn=document.createElement('button');
   hrBtn.className='btn btn-s';
   hrBtn.style.cssText='width:100%;margin-bottom:16px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:7px';
-  hrBtn.innerHTML=`🕐 Calendar hours: <strong>${String(HS).padStart(2,'0')}:00 – ${String(HE).padStart(2,'0')}:00</strong>`;
+  hrBtn.innerHTML=`🕐 ${t('Calendar hours:')} <strong>${String(HS).padStart(2,'0')}:00 – ${String(HE).padStart(2,'0')}:00</strong>`;
   hrBtn.onclick=openHrPopup;
   c.appendChild(hrBtn);
 
@@ -1424,7 +1435,7 @@ function rStats(){
   const togBg=returnToOrigPos?'var(--acc)':'#ccc';
   const togLeft=returnToOrigPos?'18px':'2px';
   retDiv.innerHTML=`
-    <div style="font-size:12px;color:var(--pt);flex:1">Return tasks to original position<br><span style="font-size:10px;color:var(--pm)">When dragging events back to the task panel</span></div>
+    <div style="font-size:12px;color:var(--pt);flex:1">${t('Return tasks to original position')}<br><span style="font-size:10px;color:var(--pm)">${t('When dragging events back to the task panel')}</span></div>
     <label style="position:relative;display:inline-block;width:40px;height:22px;flex-shrink:0;cursor:pointer">
       <input type="checkbox" id="retPosToggle" ${togChecked} style="opacity:0;width:0;height:0;position:absolute">
       <span id="retPosBg" style="position:absolute;inset:0;background:${togBg};border-radius:22px;transition:background .2s;pointer-events:none"></span>
@@ -2001,9 +2012,9 @@ function showMenu(e,eid){
   e.preventDefault();menuEid=eid;
   const ev=S.events.find(x=>x.id===eid);
   document.getElementById('lkic').textContent=ev?.locked?'🔓':'🔒';
-  document.getElementById('lktx').textContent=ev?.locked?' Unlock':' Lock';
+  document.getElementById('lktx').textContent=ev?.locked?t(' Unlock'):t(' Lock');
   document.getElementById('doneic').textContent=ev?.done?'○':'✓';
-  document.getElementById('donetx').textContent=ev?.done?' Mark undone':' Mark done';
+  document.getElementById('donetx').textContent=ev?.done?t(' Mark undone'):t(' Mark done');
   const m=document.getElementById('evmenu');m.style.display='block';
   m.style.left=Math.min(e.clientX,window.innerWidth-185)+'px';
   m.style.top=Math.min(e.clientY,window.innerHeight-165)+'px';
@@ -2276,13 +2287,14 @@ document.addEventListener('keydown', e=>{
 
 // ── SAVE / LOAD ────────────────────────────────────────────────────────────
 function snapshot(){
-  return {tasks:S.tasks,events:S.events,nid:S.nid,proj:document.getElementById('projName').value,ws:S.ws.toISOString(),cats:CATS,dayGoalHours,calHs:HS,calHe:HE,returnToOrigPos,weekends:showWeekend,fonts:FONTS};
+  return {tasks:S.tasks,events:S.events,nid:S.nid,proj:document.getElementById('projName').value,ws:S.ws.toISOString(),cats:CATS,dayGoalHours,calHs:HS,calHe:HE,returnToOrigPos,weekends:showWeekend,fonts:FONTS,lang:LANG};
 }
 document.getElementById('saveBtn').onclick=()=>{
   document.getElementById('codeOut').textContent=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot()))));
   openM('modSave');
 };
 document.getElementById('dlBtn').onclick=downloadSave;
+document.getElementById('appBtn').onclick=downloadApp;
 function downloadSave(){
   const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});
   const a=document.createElement('a');
@@ -2293,6 +2305,28 @@ function downloadSave(){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   toast('Schedule file downloaded','ok');
+}
+function downloadApp(){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('.eb,.nwl,.dp,.draw-preview,#ghost').forEach(el=>el.remove());
+  const toasts=clone.querySelector('#toasts');if(toasts) toasts.innerHTML='';
+  ['calh','tlabs','dcols','tlist','tabout','tabstats'].forEach(id=>{const el=clone.querySelector('#'+id);if(el)el.innerHTML='';});
+  clone.querySelectorAll('.ov').forEach(el=>el.classList.remove('vis'));
+  clone.querySelectorAll('#kairosEmbed').forEach(el=>el.remove());
+  clone.querySelectorAll('script[data-goatcounter]').forEach(el=>el.remove());
+  const embed=document.createElement('script');
+  embed.id='kairosEmbed';
+  embed.textContent='window.KAIROS_EMBED='+JSON.stringify(snapshot()).replace(/</g,'\\u003c')+';';
+  clone.querySelector('head').appendChild(embed);
+  const html='<!DOCTYPE html>\n'+clone.outerHTML;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  const proj=(document.getElementById('projName').value||'schedule').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'schedule';
+  a.href=URL.createObjectURL(blob);
+  a.download=`kairos-app-${proj}.html`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast('App file downloaded — double-click it to open with this schedule','ok');
 }
 function copyCode(){
   navigator.clipboard.writeText(document.getElementById('codeOut').textContent).then(()=>{
@@ -2313,7 +2347,8 @@ function applyLoaded(d){
   if(d.returnToOrigPos!=null) returnToOrigPos=d.returnToOrigPos;
   if(d.weekends!=null) showWeekend=d.weekends;
   if(d.fonts) FONTS={...FONTS,...d.fonts};
-  applyFonts();applyWeekend();
+  if(d.lang){LANG=d.lang;localStorage.setItem('kairos_lang',LANG);}
+  applyFonts();applyWeekend();applyLang();
   hist=[];fut=[];
 }
 function doLoad(){
@@ -2352,15 +2387,15 @@ function pdfStatsHtml(){
   const goalPct=Math.min(Math.round(total/Math.max(goalMins,1)*100),999);
   const th=Math.floor(total/60),tm=Math.round(total%60);
   let h=`<div style="margin-top:22px;border-top:2px solid #d4d0c8;padding-top:14px">`;
-  h+=`<div style="font-size:16px;font-weight:600;color:#1c1b17">${(th?th+'h':'')+(tm?' '+tm+'m':(th?'':'0h'))} scheduled · <span style="color:${goalPct>=100?'#E85D4A':goalPct>=80?'#F2A028':'#e05a2b'}">${goalPct}%</span> of ${dayGoalHours*7}h weekly goal</div>`;
+  h+=`<div style="font-size:16px;font-weight:600;color:#1c1b17">${(th?th+'h':'')+(tm?' '+tm+'m':(th?'':'0h'))} ${t('scheduled')} · <span style="color:${goalPct>=100?'#E85D4A':goalPct>=80?'#F2A028':'#e05a2b'}">${goalPct}%</span> of ${dayGoalHours*7}h weekly goal</div>`;
   const maxCat=Math.max(...Object.values(catMins),1);
-  h+=`<div style="margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#9a9890;letter-spacing:1px">BY CATEGORY</div>`;
+  h+=`<div style="margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#9a9890;letter-spacing:1px">${t('BY CATEGORY')}</div>`;
   CATS.forEach(ct=>{
     if(!catMins[ct.id]) return;
     const pct=(catMins[ct.id]/maxCat*100).toFixed(1);
     h+=`<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="width:84px;font-size:11px;font-weight:600;color:${ct.c}">${ct.id}</span><div style="flex:1;height:8px;background:#eceae3;border-radius:4px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${ct.c}"></div></div><span style="width:54px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:#5a5950">${fd(catMins[ct.id])}</span></div>`;
   });
-  h+=`<div style="margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#9a9890;letter-spacing:1px">BY DAY</div><div style="display:flex;gap:6px;margin-top:6px">`;
+  h+=`<div style="margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#9a9890;letter-spacing:1px">${t('BY DAY')}</div><div style="display:flex;gap:6px;margin-top:6px">`;
   const maxDay=Math.max(...dayMins,1);
   dayMins.forEach((m,i)=>{
     const hh=Math.floor(m/60),rem=Math.round(m%60);
@@ -2472,7 +2507,9 @@ function restoreLocal(){
     return true;
   }catch{ return false; }
 }
-const _restored=restoreLocal();
+let _embedded=false;
+if(window.KAIROS_EMBED){applyLoaded(window.KAIROS_EMBED);_embedded=true;}
+const _restored=_embedded?false:restoreLocal();
 setInterval(persistNow,3000);
 window.addEventListener('beforeunload',persistNow);
 
@@ -2519,8 +2556,74 @@ setInterval(()=>{
   });
 },30000);
 
+
+// ── I18N (EN / FR) ─────────────────────────────────────────────────────────
+let LANG=localStorage.getItem('kairos_lang')||'en';
+const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
+const I18N={
+// toolbar & tabs
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats',
+// h2 titles
+'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
+// modal subtitles
+'Choose the page orientation and what to include.':'Choisissez l’orientation de la page et le contenu à inclure.',
+'Copy this code. Paste it into Load to restore your schedule on any device.':'Copiez ce code. Collez-le dans Ouvrir pour restaurer votre planning sur n’importe quel appareil.',
+'Paste your saved code below. This replaces the current schedule.':'Collez votre code ci-dessous. Ceci remplace le planning actuel.',
+'…or open a downloaded schedule file:':'…ou ouvrez un fichier de planning téléchargé :',
+'Set the date range. Recurring events expand into individual occurrences.':'Définissez la plage de dates. Les événements récurrents sont développés en occurrences individuelles.',
+'Set which hours are visible on the calendar grid.':'Définissez les heures visibles sur la grille du calendrier.',
+'Split into equal parts to schedule separately. Parts inherit the recurring schedule.':'Découpe en parties égales à planifier séparément. Les parties héritent de la récurrence.',
+'This controls the fill bar below each day’s date in the calendar header.':'Contrôle la barre de progression sous chaque date dans l’en-tête du calendrier.',
+'This will clear all tasks and events. Your current schedule will be lost unless you saved it first.':'Ceci effacera toutes les tâches et tous les événements. Le planning actuel sera perdu si vous ne l’avez pas sauvegardé.',
+'This will remove all tasks from the task list. Events already placed on the calendar will stay. This action can be undone with Ctrl+Z.':'Ceci retirera toutes les tâches de la liste. Les événements déjà placés restent. Action annulable avec Ctrl+Z.',
+'Weekend visibility and typography. Saved with your schedule.':'Visibilité du week-end et typographie. Sauvegardé avec votre planning.',
+// form labels
+'App font':'Police de l’app','Block size':'Taille des blocs','Calendar name':'Nom du calendrier','Category':'Catégorie','Color — presets':'Couleur — préréglages','End date':'Date de fin','End hour':'Heure de fin','End time':'Heure de fin','Event block font':'Police des blocs','Name':'Nom','Notes':'Notes','On which days':'Quels jours','Or custom hex':'Ou code hex personnalisé','Page orientation':'Orientation de la page','Parts':'Parties','Quick range':'Plage rapide','Repeats':'Répétition','Start date (W1 begins)':'Date de début (S1 commence)','Start hour':'Heure de début','Start time':'Heure de début','Time & Duration':'Heure & durée','Weekend':'Week-end','Your tasks':'Vos tâches',
+// buttons
+'Add tasks':'Ajouter les tâches','Add to calendar':'Ajouter au calendrier','Apply':'Appliquer','Cancel':'Annuler','Close':'Fermer','Cut':'Découper','Generate':'Générer','Load':'Ouvrir','Save':'Enregistrer','Copy to clipboard':'Copier dans le presse-papiers','⎘ Copy prompt to clipboard':'⎘ Copier le prompt','⎘ Copy readable schedule':'⎘ Copier le planning lisible','Download .ics':'Télécharger .ics','↻ Refresh':'↻ Rafraîchir','Start fresh':'Repartir de zéro','Got it — let me schedule!':'Compris — je planifie !',
+// options
+'Show Saturday & Sunday (7 days)':'Afficher samedi & dimanche (7 jours)','Hide weekend (Mon–Fri)':'Masquer le week-end (lun–ven)','Landscape':'Paysage','4 weeks':'4 semaines','2 months':'2 mois','3 months':'3 mois','6 months':'6 mois','1 year':'1 an',
+// context menu
+' Edit':' Modifier',' Duplicate':' Dupliquer',' Remove':' Supprimer',' Unlock':' Déverrouiller',' Lock':' Verrouiller',' Mark undone':' Marquer non fait',' Mark done':' Marquer fait',
+// stats & panels
+'SCHEDULED THIS WEEK':'PROGRAMMÉ CETTE SEMAINE','OF':'SUR','WEEKLY GOAL':'OBJECTIF HEBDO','BY CATEGORY':'PAR CATÉGORIE','BY DAY':'PAR JOUR','Daily target:':'Objectif quotidien :','Calendar hours:':'Heures affichées :','Return tasks to original position':'Rendre les tâches à leur position d’origine','When dragging events back to the task panel':'Quand on ramène un événement vers la liste','No tasks yet.':'Pas encore de tâches.','Hit <kbd>N</kbd> or the button below.':'Appuyez sur <kbd>N</kbd> ou le bouton ci-dessous.','No events this week.':'Aucun événement cette semaine.','Include statistics (hours by category & day)':'Inclure les statistiques (heures par catégorie & jour)','scheduled':'planifié','of':'de','weekly goal':'objectif hebdo',
+// toasts
+'Schedule loaded':'Planning chargé','Schedule loaded from file':'Planning chargé depuis le fichier','Schedule file downloaded':'Fichier de planning téléchargé','Schedule restored from this browser':'Planning restauré depuis ce navigateur','App file downloaded — double-click it to open with this schedule':'Fichier-app téléchargé — double-cliquez dessus pour ouvrir Kairos avec ce planning',
+'Invalid code — check and try again':'Code invalide — vérifiez et réessayez','Invalid file — expected a Kairos .json export':'Fichier invalide — attendu un export .json de Kairos','Settings saved':'Préférences enregistrées',
+'Browser reminders on — 10 min before each event':'Rappels navigateur activés — 10 min avant chaque événement','Browser reminders off':'Rappels navigateur désactivés','Notifications blocked by the browser':'Notifications bloquées par le navigateur','Notifications not supported in this browser':'Notifications non prises en charge par ce navigateur',
+'Fresh schedule started':'Nouveau planning commencé','Undone':'Annulé','Redone':'Rétabli','Nothing to undo':'Rien à annuler','Nothing to redo':'Rien à rétablir',
+'Conflict with another event':'Conflit avec un autre événement','Conflict — another event is already there':'Conflit — un autre événement est déjà là','Event removed':'Événement supprimé','Task deleted':'Tâche supprimée','All tasks cleared':'Toutes les tâches effacées','All occurrences removed':'Toutes les occurrences supprimées','Occurrence removed':'Occurrence supprimée',
+'Category deleted':'Catégorie supprimée','Category already exists':'La catégorie existe déjà','Category needs a name':'La catégorie a besoin d’un nom',
+'End must be after start':'La fin doit être après le début','End date must be after start date':'La date de fin doit être après la date de début','Invalid date range':'Plage de dates invalide','Need at least 2 hours':'Il faut au moins 2 heures',
+'Nothing to parse':'Rien à analyser','Nothing valid to add':'Rien de valide à ajouter','No room to duplicate — calendar is full on that day':'Pas de place pour dupliquer — journée pleine',
+'Pop-up blocked — allow pop-ups and try again':'Pop-up bloquée — autorisez les pop-ups et réessayez','Reassign or delete all events/tasks in this category first':'Réaffectez ou supprimez d’abord les événements/tâches de cette catégorie',
+'AI prompt copied — paste it into Claude or any AI assistant':'Prompt IA copié — collez-le dans Claude ou tout autre assistant','Schedule copied — paste into Claude for analysis':'Planning copié — collez-le dans Claude pour analyse','Calendar exported — open the .ics file to import':'Calendrier exporté — ouvrez le fichier .ics pour l’importer',
+};
+function t(s){return LANG==='fr'?(I18N[s]||s):s;}
+function applyLang(){
+  document.documentElement.lang=LANG;
+  DAYS.splice(0,7,...(LANG==='fr'?DAYS_FR:DAYS_EN));
+  MON.splice(0,12,...(LANG==='fr'?MON_FR:MON_EN));
+  document.querySelectorAll('h2,.modal-sub,.fl,.btn,.xbtn,.ptab,.todaybtn,option,.emsg p,.mi-tx,.wtog button,.stats-sec-h').forEach(el=>{
+    if(el.children.length) return;
+    if(el.dataset.en==null) el.dataset.en=el.textContent;
+    el.textContent=LANG==='fr'?(I18N[el.dataset.en.trim()]||el.dataset.en):el.dataset.en;
+  });
+  const pl=document.getElementById('pdfStats');
+  if(pl&&pl.parentElement){
+    pl.parentElement.childNodes.forEach(n=>{
+      if(n.nodeType===3&&n.textContent.trim()){
+        if(n._en==null) n._en=n.textContent;
+        n.textContent=LANG==='fr'?(I18N[n._en.trim()]||n._en):n._en;
+      }
+    });
+  }
+}
+
 // ── DISPLAY SETTINGS ───────────────────────────────────────────────────────
 function openSettings(){
+  document.getElementById('setLang').value=LANG;
   document.getElementById('setWe').value=showWeekend?'1':'0';
   document.getElementById('setFontApp').innerHTML=FONT_OPTIONS.map(f=>`<option value="${f.k}" ${f.v===FONTS.app?'selected':''}>${f.label}</option>`).join('');
   document.getElementById('setFontBlock').innerHTML=FONT_OPTIONS.map(f=>`<option value="${f.k}" ${f.v===FONTS.block?'selected':''}>${f.label}</option>`).join('');
@@ -2528,6 +2631,9 @@ function openSettings(){
   openM('modSet');
 }
 function applySettings(){
+  LANG=document.getElementById('setLang').value==='fr'?'fr':'en';
+  localStorage.setItem('kairos_lang',LANG);
+  applyLang();render();
   showWeekend=document.getElementById('setWe').value==='1';
   const fa=FONT_OPTIONS.find(f=>f.k===document.getElementById('setFontApp').value);
   const fb=FONT_OPTIONS.find(f=>f.k===document.getElementById('setFontBlock').value);
@@ -2542,8 +2648,10 @@ function applySettings(){
 // ── INIT ───────────────────────────────────────────────────────────────────
 rCatSw('Work');
 document.querySelector('.rec-tog button[data-v=""]').classList.add('sel');
+applyLang();
 render();
-if(_restored) toast('Schedule restored from this browser','ok');
+if(_embedded) toast('Schedule loaded from file','ok');
+else if(_restored) toast('Schedule restored from this browser','ok');
 // Scroll to current time
 const _n=new Date();
 document.getElementById('calb').scrollTop=Math.max(0,(_n.getHours()*60+_n.getMinutes()-HS*60)*(HPX/60)-140);
