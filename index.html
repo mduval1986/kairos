@@ -93,11 +93,21 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 #main{flex:1;display:flex;overflow:hidden}
 #gantt{flex:1;display:none;flex-direction:column;overflow:auto;background:var(--cal);min-width:0}
 #gantt.on{display:flex}
-.g-hd{display:flex;position:sticky;top:0;background:var(--cal);z-index:2;border-bottom:1px solid var(--cln);min-width:600px}
-.g-cor{width:140px;flex-shrink:0;border-right:1px solid var(--cln)}
+.g-hd{display:flex;position:sticky;top:0;background:var(--cal);z-index:2;border-bottom:1px solid var(--cln);min-width:660px}
+.g-cor{width:140px;flex-shrink:0}
+.g-hcat{width:112px;flex-shrink:0;font-family:var(--font-cal);font-size:10px;color:var(--ctm);text-transform:uppercase;letter-spacing:1px;border-left:1px solid var(--cln);display:flex;align-items:center;justify-content:center}
+.g-hms{width:36px;flex-shrink:0;font-size:11px;color:var(--ctm);border-left:1px solid var(--cln);display:flex;align-items:center;justify-content:center}
 .g-dh{flex:1;text-align:center;padding:8px 0;font-family:var(--font-cal);font-size:13px;color:var(--ctx);border-left:1px solid var(--cln);text-transform:uppercase;letter-spacing:1px}
 .g-dh.today{color:var(--acc)}
-.g-row{display:flex;height:38px;min-width:600px;border-bottom:1px solid var(--cln)}
+.g-row{display:flex;height:38px;min-width:660px;border-bottom:1px solid var(--cln)}
+.g-cat{width:112px;flex-shrink:0;display:flex;align-items:center;gap:6px;padding:0 8px;border-left:1px solid var(--cln)}
+.g-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.g-catsel{flex:1;min-width:0;background:var(--inp);color:var(--ctx);border:1px solid var(--cln);border-radius:6px;font-size:10px;font-family:var(--font-app);padding:3px 4px;cursor:pointer;outline:none}
+.g-msc{width:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--cln)}
+.g-msbtn{background:none;border:1px solid var(--cln);border-radius:6px;color:var(--ctm);cursor:pointer;font-size:12px;width:24px;height:22px;line-height:1;padding:0}
+.g-msbtn.on{background:#F2A028;border-color:#F2A028;color:#0a0a09}
+.g-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.g-nm-inp{width:100%;background:var(--inp);border:1px solid var(--acc);border-radius:5px;color:var(--ctx);font-size:11px;font-family:var(--font-app);padding:2px 5px;outline:none}
 .g-lbl{width:140px;flex-shrink:0;font-family:var(--font-app);font-size:11px;color:var(--ctx);padding:0 10px;display:flex;align-items:center;border-right:1px solid var(--cln);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g-track{flex:1;position:relative}
 .g-grid{position:absolute;inset:0;display:flex;pointer-events:none}
@@ -1380,11 +1390,26 @@ function setView(v){
   document.getElementById('vwGantt').classList.toggle('sel',VIEW==='gantt');
   render();
 }
+function gRenameInline(ev,nm){
+  const inp=document.createElement('input');
+  inp.className='g-nm-inp';inp.value=ev.name;
+  nm.replaceWith(inp);inp.focus();inp.select();
+  const done=()=>{
+    const v=inp.value.trim();
+    if(v&&v!==ev.name){snap();ev.name=v;persistNow();}
+    rGantt();
+  };
+  inp.onblur=done;
+  inp.onkeydown=e=>{
+    if(e.key==='Enter') inp.blur();
+    if(e.key==='Escape'){inp.onblur=null;rGantt();}
+  };
+}
 function rGantt(){
   const g=document.getElementById('gantt');if(!g) return;
   g.innerHTML='';
   const hd=document.createElement('div');hd.className='g-hd';
-  hd.innerHTML='<div class="g-cor"></div>'+DAYS.map((d,i)=>{const dt=addD(S.ws,i);return `<div class="g-dh${isToday(dt)?' today':''}">${d} ${dt.getDate()}</div>`;}).join('');
+  hd.innerHTML=`<div class="g-cor"></div><div class="g-hcat">${t('Category')}</div><div class="g-hms">◆</div>`+DAYS.map((d,i)=>{const dt=addD(S.ws,i);return `<div class="g-dh${isToday(dt)?' today':''}">${d} ${dt.getDate()}</div>`;}).join('');
   g.appendChild(hd);
   const body=document.createElement('div');body.id='gbody';body.style.cssText='position:relative;flex:1';
   const span=7*(HE-HS)*60;
@@ -1396,7 +1421,25 @@ function rGantt(){
   }
   list.forEach(ev=>{
     const row=document.createElement('div');row.className='g-row';
-    const lbl=document.createElement('div');lbl.className='g-lbl';lbl.textContent=ev.name;lbl.title=ev.name;
+    const lbl=document.createElement('div');lbl.className='g-lbl';lbl.title=t('Double-click to rename');
+    const nm=document.createElement('span');nm.className='g-nm';nm.textContent=ev.name;
+    nm.ondblclick=e=>{e.stopPropagation();gRenameInline(ev,nm);};
+    lbl.appendChild(nm);
+    row.appendChild(lbl);
+    const catc=document.createElement('div');catc.className='g-cat';
+    const dot=document.createElement('span');dot.className='g-dot';dot.style.background=CC(ev.cat);
+    const csel=document.createElement('select');csel.className='g-catsel';csel.title=t('Category');
+    csel.innerHTML=CATS.map(ct=>`<option value="${ct.id}" ${ct.id===ev.cat?'selected':''}>${ct.id}</option>`).join('');
+    csel.onchange=()=>{snap();ev.cat=csel.value;persistNow();rGantt();};
+    catc.appendChild(dot);catc.appendChild(csel);
+    row.appendChild(catc);
+    const msc=document.createElement('div');msc.className='g-msc';
+    const msb=document.createElement('button');
+    msb.className='g-msbtn'+(ev.milestone?' on':'');msb.textContent='◆';
+    msb.title=ev.milestone?t('Milestone'):t('Task');
+    msb.onclick=()=>{snap();ev.milestone=!ev.milestone;persistNow();rGantt();};
+    msc.appendChild(msb);
+    row.appendChild(msc);
     const trk=document.createElement('div');trk.className='g-track';
     trk.innerHTML='<div class="g-grid">'+'<div></div>'.repeat(7)+'</div>';
     showDays(ev).forEach(di=>{
@@ -2902,7 +2945,7 @@ const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'],MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const I18N_FR={
 // toolbar & tabs
-'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Task':'Tâche','Double-click to rename':'Double-cliquez pour renommer','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
 // modal subtitles
@@ -2941,7 +2984,7 @@ const I18N_FR={
 
 const I18N_ES={
 // toolbar & tabs
-'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Task':'Tarea','Double-click to rename':'Doble clic para renombrar','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Añadir una lista de tareas','Calendar Hours':'Horas visibles','Clear All Tasks':'Borrar todas las tareas','Cut Task':'Cortar una tarea','Daily Target Hours':'Objetivo de horas diario','Display Settings':'Preferencias de visualización','Export ICS':'Exportar a ICS','Export PDF':'Exportar a PDF','Keyboard Shortcuts':'Atajos de teclado','Load Schedule':'Cargar un horario','Remove Event':'Eliminar el evento','Save Schedule':'Guardar el horario','Start Over':'Empezar de nuevo','Welcome to Kairos':'Bienvenido a Kairos',
 // modal subtitles
