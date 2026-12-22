@@ -18,7 +18,7 @@
   --lck:#4a9eff;--wht:#f8f6f1;--divc:#d4d0c8;
   --sh:0 4px 24px rgba(0,0,0,.22);--sh2:0 10px 44px rgba(0,0,0,.38);
   --r:8px;
-  --font-app:'DM Sans',sans-serif;--font-block:'DM Sans',sans-serif;--font-cal:'Instrument Serif',serif;--block-fs:11px;
+  --font-app:'Montserrat Alternates',sans-serif;--font-block:'Montserrat Alternates',sans-serif;--font-cal:'Montserrat Alternates',sans-serif;--block-fs:11px;
   --tb:#0f0f0e;--card:#1c1b17;--cardtx:#f8f6f1;--inp:#ffffff;--pop:#141412;--poptx:#d6d3c8;--hov:rgba(255,255,255,.06);
   --zebra:rgba(255,255,255,.03);
 }
@@ -699,6 +699,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <button class="ai-tab on" onclick="switchAITab('guide',this)" style="flex:1;padding:9px 6px;background:none;border:none;font-size:11px;font-weight:500;color:var(--pt);cursor:pointer;border-bottom:2px solid var(--pt);letter-spacing:.3px;text-transform:uppercase">Guide</button>
     <button class="ai-tab" onclick="switchAITab('prompt',this)" style="flex:1;padding:9px 6px;background:none;border:none;font-size:11px;font-weight:500;color:var(--pm);cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.3px;text-transform:uppercase">AI Prompt</button>
     <button class="ai-tab" onclick="switchAITab('schedule',this)" style="flex:1;padding:9px 6px;background:none;border:none;font-size:11px;font-weight:500;color:var(--pm);cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.3px;text-transform:uppercase">Share Schedule</button>
+    <button class="ai-tab" onclick="switchAITab('jan',this)" style="flex:1;padding:9px 6px;background:none;border:none;font-size:11px;font-weight:500;color:var(--pm);cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.3px;text-transform:uppercase">JAN · Local</button>
   </div>
 
   <!-- Guide Tab -->
@@ -760,6 +761,30 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
       <button class="btn btn-s" onclick="refreshScheduleText()" style="font-size:12px">↻ Refresh</button>
     </div>
     <p style="font-size:10px;color:var(--pm);margin-top:8px;line-height:1.5">Paste this into Claude along with the AI Prompt (first tab) to get analysis, suggestions, and new task lists to import back.</p>
+  </div>
+
+  <!-- JAN Local AI Tab -->
+  <div id="aiTabJan" style="display:none">
+    <p style="font-size:12px;color:var(--pm);margin-bottom:12px;line-height:1.5">Connect Kairos to JAN, the local AI app (jan.ai). Start the JAN app and its local server, then chat with your own models — everything stays on your computer.</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px;align-items:flex-end">
+      <div style="flex:1">
+        <label class="fl">Server URL</label>
+        <input type="text" class="fi" id="janUrl" value="http://localhost:1337" spellcheck="false" onblur="janSaveUrl()">
+      </div>
+      <div style="flex:1.4">
+        <label class="fl">Model</label>
+        <select class="fi" id="janModel" style="cursor:pointer"><option value="">—</option></select>
+      </div>
+      <button class="btn btn-s" onclick="janRefreshModels()" title="Refresh models" style="padding:8px 12px">↻</button>
+    </div>
+    <label class="fl">Your request</label>
+    <textarea id="janInp" style="width:100%;height:84px;background:var(--pan2);border:1px solid var(--cln);border-radius:8px;padding:10px 12px;font-family:var(--font-app);font-size:12px;color:var(--pt);line-height:1.6;resize:vertical;outline:none" placeholder="e.g. Plan my week: gym Mon/Wed 7am, 2h deep work every morning, French lesson Thursday evening…"></textarea>
+    <div style="display:flex;gap:8px;margin:10px 0">
+      <button class="btn btn-a" id="janSendBtn" onclick="janSend()" style="flex:1">✦ Send to JAN</button>
+      <button class="btn btn-s" onclick="janCopy()">⎘ Copy reply</button>
+    </div>
+    <textarea id="janOut" readonly style="width:100%;height:180px;background:#0f0f0e;border:1px solid var(--cln);border-radius:8px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#d0cfc8;line-height:1.7;resize:none;outline:none"></textarea>
+    <p style="font-size:10px;color:var(--pm);margin-top:8px;line-height:1.5">If the reply contains a task list in Kairos bulk format, copy it and import it via the List (⋮) button in the task panel.</p>
   </div>
 
   <div class="fact" style="margin-top:16px">
@@ -1121,10 +1146,10 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <div class="fg" style="flex:1">
       <label class="fl">Theme</label>
       <select class="fi" id="setTheme" style="cursor:pointer">
-        <option value="dark">Dark (default)</option>
+        <option value="dark">Dark</option>
         <option value="light">Light</option>
         <option value="pastel">Pastel</option>
-        <option value="midnight">Midnight blue</option>
+        <option value="midnight">Midnight blue (default)</option>
       </select>
     </div>
   </div>
@@ -1279,12 +1304,12 @@ let ALLOW_OVERLAP=false; // Settings → allow overlapping events (shown side by
 let hiddenCats=[]; // categories hidden by the filter chips
 const catOn=c=>!hiddenCats.includes(c);
 const FONT_OPTIONS=[
-  {k:'inserif',label:'Instrument Serif (serif, default for calendar)',v:"'Instrument Serif',serif"},
-  {k:'dmsans',label:'DM Sans (default, sans-serif)',v:"'DM Sans',sans-serif"},
+  {k:'inserif',label:'Instrument Serif (serif)',v:"'Instrument Serif',serif"},
+  {k:'dmsans',label:'DM Sans (sans-serif)',v:"'DM Sans',sans-serif"},
   {k:'inter',label:'Inter (sans-serif)',v:"'Inter',sans-serif"},
   {k:'nunito',label:'Nunito (sans-serif)',v:"'Nunito',sans-serif"},
   {k:'grotesk',label:'Space Grotesk (sans-serif)',v:"'Space Grotesk',sans-serif"},
-  {k:'montalt',label:'Montserrat Alternates (sans-serif)',v:"'Montserrat Alternates',sans-serif"},
+  {k:'montalt',label:'Montserrat Alternates (default, sans-serif)',v:"'Montserrat Alternates',sans-serif"},
   {k:'lato',label:'Lato (sans-serif)',v:"'Lato',sans-serif"},
   {k:'ojuju',label:'Ojuju (sans-serif)',v:"'Ojuju',sans-serif"},
   {k:'poppins',label:'Poppins (sans-serif)',v:"'Poppins',sans-serif"},
@@ -1296,7 +1321,7 @@ const FONT_OPTIONS=[
   {k:'georgia',label:'Georgia (system, serif)',v:"Georgia,'Times New Roman',serif"},
   {k:'system',label:'System UI (sans-serif)',v:"system-ui,-apple-system,'Segoe UI',sans-serif"},
 ];
-let FONTS={app:FONT_OPTIONS[0].v,block:FONT_OPTIONS[0].v,cal:"'Instrument Serif',serif",blockFs:11};
+let FONTS={app:"'Montserrat Alternates',sans-serif",block:"'Montserrat Alternates',sans-serif",cal:"'Montserrat Alternates',sans-serif",blockFs:11};
 function applyFonts(){
   if(!FONTS.cal) FONTS.cal="'Instrument Serif',serif";
   document.documentElement.style.setProperty('--font-app',FONTS.app);
@@ -1966,6 +1991,20 @@ function rOutline(){
 let editingCatId=null; // null=new, string=editing existing
 let _catPickedColor=''; // tracks currently selected color in cat editor
 const PRESET_COLORS=['#4A8DEF','#D96B8B','#5AAD8C','#F2A028','#7B6DD9','#E85D4A','#E8B84B','#4ABFC8','#B05FE8','#E8734A','#6EC97A','#A0A0A0'];
+const CAT_PALETTES={
+  contrast:['#4A8DEF','#D96B8B','#5AAD8C','#F2A028','#7B6DD9','#E85D4A','#E8B84B','#4ABFC8'],
+  pastel:['#A8C7F0','#F0B8CB','#A8DCC6','#F5D9A0','#C5B8F0','#F0B09E','#D8E6A8','#9BD8E0'],
+  bleus:['#16324F','#1F4E79','#2E6FB7','#4A8DEF','#7BB3F5','#A8CDF9','#5BC8D9','#8FE0EA'],
+  chaud:['#8B3A2E','#C0392B','#E85D4A','#F2A028','#E8B84B','#D96B8B','#B05FE8','#C97B4A'],
+  froid:['#1F5C54','#2C6E63','#4A9E8E','#5BC8B0','#7FD8C8','#4A8DEF','#3A5FA8','#6EA8D9'],
+  neon:['#00E5A0','#FF5C8A','#FFB300','#4DE1FF','#B45CFF','#FF7A45','#7CFF4D','#FF4DE1'],
+};
+function applyCatPalette(key){
+  const p=CAT_PALETTES[key];if(!p) return;
+  CATS.forEach((ct,i)=>ct.c=p[i%p.length]);
+  persistNow();rEvents();rTasks();rStats();
+  if(typeof rGantt==='function'&&VIEW==='gantt')rGantt();
+}
 
 function rStats(){
   const c=document.getElementById('tabstats');
@@ -2067,6 +2106,19 @@ function rStats(){
   const mgmtSec=document.createElement('div');
   mgmtSec.innerHTML=`<div class="stats-sec-h" style="margin-bottom:12px">CATEGORIES</div>`;
 
+  const palRow=document.createElement('div');
+  palRow.style.cssText='display:flex;gap:6px;margin-bottom:12px;align-items:center';
+  palRow.innerHTML=`<select id="palSel" class="fi" style="flex:1;font-size:11px;padding:6px 8px;cursor:pointer">
+    <option value="contrast">${t('Contrasted (default)')}</option>
+    <option value="pastel">${t('Pastel')}</option>
+    <option value="bleus">${t('Blue shades')}</option>
+    <option value="chaud">${t('Warm tones')}</option>
+    <option value="froid">${t('Cool tones')}</option>
+    <option value="neon">${t('Neon')}</option>
+  </select>
+  <button class="btn btn-s" style="font-size:11px;padding:7px 12px" onclick="applyCatPalette(document.getElementById('palSel').value)">${t('Apply')}</button>`;
+  mgmtSec.appendChild(palRow);
+
   CATS.forEach(ct=>{
     const row=document.createElement('div');
     row.className='cat-mgmt-row';
@@ -2091,7 +2143,7 @@ function rStats(){
   const footer=document.createElement('div');
   footer.style.cssText='margin-top:28px;padding-top:16px;border-top:1px solid var(--divc);text-align:center';
   footer.innerHTML=`
-    <div style="font-family:'Instrument Serif',serif;font-size:16px;color:var(--pt);margin-bottom:4px">Kairos <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pm);letter-spacing:.5px">v1.7</span></div>
+    <div style="font-family:'Instrument Serif',serif;font-size:16px;color:var(--pt);margin-bottom:4px">Kairos <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pm);letter-spacing:.5px">v1.8</span></div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pm);letter-spacing:.5px;margin-bottom:2px">${t('Developed by Mduval with the help of Mistral Code')}</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pm);letter-spacing:.5px;margin-bottom:2px">${t('A fork of Chronos by Aleksei Avgustin · 2026')}</div>
     <a href="mailto:Alekseiavgustin25@gmail.com" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--acc);text-decoration:none;letter-spacing:.3px">Alekseiavgustin25@gmail.com</a>
@@ -3428,13 +3480,13 @@ setInterval(()=>{
 
 // ── I18N (EN / FR) ─────────────────────────────────────────────────────────
 let LANG=localStorage.getItem('kairos_lang')||'en';
-let THEME=localStorage.getItem('kairos_theme')||'dark';
+let THEME=localStorage.getItem('kairos_theme')||'midnight';
 function applyTheme(){document.documentElement.dataset.theme=THEME;}
 const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],DAYS_ES=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'],MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const I18N_FR={
 // toolbar & tabs
-'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Task':'Tâche','View':'Vue','Project duration':'Durée du projet','1 week':'1 semaine','2 weeks':'2 semaines','8 weeks':'8 semaines','12 weeks':'12 semaines','Not available on this device':'Non disponible sur cet appareil','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos est conçu pour un écran d’ordinateur de plus de 768 px. Ouvre-le sur un ordinateur portable ou de bureau.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — le moment opportun','Week calendar':'Calendrier hebdo','…or open a schedule file (.json or Markdown .md):':'…ou ouvre un fichier de planning (.json ou Markdown .md) :','continues':'se poursuit','Subtasks':'Sous-tâches','New task':'Nouvelle tâche','Day':'Jour','New subtask…':'Nouvelle sous-tâche…','＋ Task':'＋ Tâche','Ends on this day':'Se termine ce jour-là','Double-click to rename':'Double-cliquez pour renommer','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Task':'Tâche','View':'Vue','Project duration':'Durée du projet','1 week':'1 semaine','2 weeks':'2 semaines','8 weeks':'8 semaines','12 weeks':'12 semaines','Not available on this device':'Non disponible sur cet appareil','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos est conçu pour un écran d’ordinateur de plus de 768 px. Ouvre-le sur un ordinateur portable ou de bureau.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — le moment opportun','Week calendar':'Calendrier hebdo','…or open a schedule file (.json or Markdown .md):':'…ou ouvre un fichier de planning (.json ou Markdown .md) :','continues':'se poursuit','Subtasks':'Sous-tâches','New task':'Nouvelle tâche','Day':'Jour','New subtask…':'Nouvelle sous-tâche…','＋ Task':'＋ Tâche','Ends on this day':'Se termine ce jour-là','Double-click to rename':'Double-cliquez pour renommer','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026','Contrasted (default)':'Contrastée (défaut)','Blue shades':'Nuances de bleu','Warm tones':'Tons chauds','Cool tones':'Tons froids','Neon':'Néon','Apply':'Appliquer','Dark':'Sombre','Midnight blue (default)':'Bleu nuit (défaut)','Server URL':'URL du serveur','Model':'Modèle','Refresh models':'Actualiser les modèles','Your request':'Votre demande','✦ Send to JAN':'✦ Envoyer à JAN','⎘ Copy reply':'⎘ Copier la réponse','No model found on JAN server':'Aucun modèle trouvé sur le serveur JAN','Models loaded from JAN':'Modèles chargés depuis JAN','Cannot reach JAN server':'Impossible de joindre le serveur JAN','Type a request first':'Saisissez d’abord une demande','Connecting to JAN…':'Connexion à JAN…','JAN reply received':'Réponse de JAN reçue','Copied':'Copié','Could not reach JAN. Check that the JAN app is running and its Local API Server is started (default http://localhost:1337). If the browser blocks the call (CORS), allow CORS in the JAN server settings.':'Impossible de joindre JAN. Vérifie que l’application JAN est lancée et que son serveur API local est démarré (par défaut http://localhost:1337). Si le navigateur bloque l’appel (CORS), autorise le CORS dans les réglages du serveur JAN.',
 // h2 titles
 'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
 // modal subtitles
@@ -3473,7 +3525,7 @@ const I18N_FR={
 
 const I18N_ES={
 // toolbar & tabs
-'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Task':'Tarea','View':'Vista','Project duration':'Duración del proyecto','1 week':'1 semana','2 weeks':'2 semanas','8 weeks':'8 semanas','12 weeks':'12 semanas','Not available on this device':'No disponible en este dispositivo','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos está diseñado para pantallas de ordenador de más de 768 px. Ábrelo en un portátil o sobremesa.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — el momento oportuno','Week calendar':'Calendario semanal','…or open a schedule file (.json or Markdown .md):':'…o abre un archivo de horario (.json o Markdown .md):','continues':'continúa','Subtasks':'Subtareas','New task':'Nueva tarea','Day':'D\u00eda','New subtask…':'Nueva subtarea…','＋ Task':'＋ Tarea','Ends on this day':'Termina ese día','Double-click to rename':'Doble clic para renombrar','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Task':'Tarea','View':'Vista','Project duration':'Duración del proyecto','1 week':'1 semana','2 weeks':'2 semanas','8 weeks':'8 semanas','12 weeks':'12 semanas','Not available on this device':'No disponible en este dispositivo','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos está diseñado para pantallas de ordenador de más de 768 px. Ábrelo en un portátil o sobremesa.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — el momento oportuno','Week calendar':'Calendario semanal','…or open a schedule file (.json or Markdown .md):':'…o abre un archivo de horario (.json o Markdown .md):','continues':'continúa','Subtasks':'Subtareas','New task':'Nueva tarea','Day':'D\u00eda','New subtask…':'Nueva subtarea…','＋ Task':'＋ Tarea','Ends on this day':'Termina ese día','Double-click to rename':'Doble clic para renombrar','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026','Contrasted (default)':'Contrastada (predeterminado)','Blue shades':'Tonos azules','Warm tones':'Tonos cálidos','Cool tones':'Tonos fríos','Neon':'Neón','Apply':'Aplicar','Dark':'Oscuro','Midnight blue (default)':'Azul medianoche (predeterminado)','Server URL':'URL del servidor','Model':'Modelo','Refresh models':'Actualizar modelos','Your request':'Tu solicitud','✦ Send to JAN':'✦ Enviar a JAN','⎘ Copy reply':'⎘ Copiar respuesta','No model found on JAN server':'No se encontró ningún modelo en el servidor JAN','Models loaded from JAN':'Modelos cargados desde JAN','Cannot reach JAN server':'No se puede conectar con el servidor JAN','Type a request first':'Escribe primero una solicitud','Connecting to JAN…':'Conectando con JAN…','JAN reply received':'Respuesta de JAN recibida','Copied':'Copiado','Could not reach JAN. Check that the JAN app is running and its Local API Server is started (default http://localhost:1337). If the browser blocks the call (CORS), allow CORS in the JAN server settings.':'No se puede conectar con JAN. Comprueba que la aplicación JAN esté abierta y su servidor API local iniciado (por defecto http://localhost:1337). Si el navegador bloquea la llamada (CORS), permite CORS en los ajustes del servidor de JAN.',
 // h2 titles
 'Add a List of Tasks':'Añadir una lista de tareas','Calendar Hours':'Horas visibles','Clear All Tasks':'Borrar todas las tareas','Cut Task':'Cortar una tarea','Daily Target Hours':'Objetivo de horas diario','Display Settings':'Preferencias de visualización','Export ICS':'Exportar a ICS','Export PDF':'Exportar a PDF','Keyboard Shortcuts':'Atajos de teclado','Load Schedule':'Cargar un horario','Remove Event':'Eliminar el evento','Save Schedule':'Guardar el horario','Start Over':'Empezar de nuevo','Welcome to Kairos':'Bienvenido a Kairos',
 // modal subtitles
@@ -3932,6 +3984,12 @@ function switchAITab(tab, btn){
   document.getElementById('aiTabGuide').style.gap = '14px';
   document.getElementById('aiTabPrompt').style.display   = tab==='prompt'  ? 'block' : 'none';
   document.getElementById('aiTabSchedule').style.display = tab==='schedule'? 'block' : 'none';
+  document.getElementById('aiTabJan').style.display      = tab==='jan'     ? 'block' : 'none';
+  if(tab==='jan'){
+    const u=document.getElementById('janUrl');
+    if(u&&!u.value.trim())u.value=JAN.url;
+    if(!document.getElementById('janModel').options.length)janRefreshModels();
+  }
   if(tab==='schedule') refreshScheduleText();
 }
 
@@ -3939,6 +3997,58 @@ function copyAIPrompt(){
   navigator.clipboard.writeText(document.getElementById('aiPromptText').value).then(()=>{
     toast('AI prompt copied — paste it into Claude or any AI assistant','ok');
   });
+}
+
+let JAN={url:localStorage.getItem('kairos_jan_url')||'http://localhost:1337',model:localStorage.getItem('kairos_jan_model')||''};
+function janSaveUrl(){
+  JAN.url=document.getElementById('janUrl').value.trim()||'http://localhost:1337';
+  document.getElementById('janUrl').value=JAN.url;
+  localStorage.setItem('kairos_jan_url',JAN.url);
+  janRefreshModels();
+}
+async function janRefreshModels(){
+  const sel=document.getElementById('janModel');
+  try{
+    const r=await fetch(JAN.url.replace(/\/+$/,'')+'/v1/models');
+    const j=await r.json();
+    const ids=(j.data||[]).map(m=>m.id);
+    if(!ids.length){sel.innerHTML='<option value="">—</option>';toast(t('No model found on JAN server'),'err');return;}
+    sel.innerHTML=ids.map(m=>`<option value="${m}" ${m===JAN.model?'selected':''}>${m}</option>`).join('');
+    JAN.model=sel.value;localStorage.setItem('kairos_jan_model',JAN.model);
+    toast(t('Models loaded from JAN'),'ok');
+  }catch(e){
+    sel.innerHTML='<option value="">—</option>';
+    toast(t('Cannot reach JAN server'),'err');
+  }
+}
+async function janSend(){
+  const out=document.getElementById('janOut'),btn=document.getElementById('janSendBtn');
+  const prompt=document.getElementById('janInp').value.trim();
+  if(!prompt){toast(t('Type a request first'),'err');return;}
+  JAN.model=document.getElementById('janModel').value||JAN.model;
+  if(!JAN.model){toast(t('No model found on JAN server'),'err');return;}
+  localStorage.setItem('kairos_jan_model',JAN.model);
+  refreshScheduleText();
+  const sys=AI_PROMPT+'\n\nCurrent schedule of the user:\n'+document.getElementById('aiScheduleText').value;
+  out.value=t('Connecting to JAN…');btn.disabled=true;
+  try{
+    const r=await fetch(JAN.url.replace(/\/+$/,'')+'/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:JAN.model,messages:[{role:'system',content:sys},{role:'user',content:prompt}],stream:false,temperature:0.7,max_tokens:2048})
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    out.value=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'(empty reply)';
+    toast(t('JAN reply received'),'ok');
+  }catch(e){
+    out.value=t('Could not reach JAN. Check that the JAN app is running and its Local API Server is started (default http://localhost:1337). If the browser blocks the call (CORS), allow CORS in the JAN server settings.')+'\n\n('+e.message+')';
+    toast(t('Cannot reach JAN server'),'err');
+  }finally{btn.disabled=false;}
+}
+function janCopy(){
+  navigator.clipboard.writeText(document.getElementById('janOut').value);
+  toast(t('Copied'),'ok');
 }
 
 function refreshScheduleText(){
