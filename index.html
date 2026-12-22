@@ -97,14 +97,15 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 #main{flex:1;display:flex;overflow:hidden}
 #gantt{flex:1;display:none;flex-direction:column;overflow:auto;background:var(--cal);min-width:0}
 #gantt.on{display:flex}
-.gfab{position:fixed;right:26px;bottom:26px;z-index:900;background:var(--acc);color:#0a0a09;border:none;border-radius:24px;padding:12px 20px;font-family:var(--font-app);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-.gfab:hover{filter:brightness(1.1)}
-#subpop{position:fixed;display:none;z-index:2000;background:var(--pop);border:1px solid var(--cln);border-radius:10px;padding:10px;box-shadow:var(--sh2);width:220px;max-height:300px;overflow:auto}
-.sp-h{font-family:var(--font-app);font-size:11px;font-weight:700;color:var(--wht);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-row{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ctx);padding:3px 0}
-.sp-nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sp-x{background:none;border:none;color:var(--pm);cursor:pointer;font-size:10px;padding:0}
-.sp-inp{width:100%;margin-top:6px;background:var(--inp);border:1px solid var(--cln);border-radius:6px;color:var(--ctx);font-size:11px;padding:5px 8px;outline:none}
+.g-addrow{margin:12px 0 20px 152px;padding:8px 18px;border-radius:18px;border:1px dashed var(--cln);background:transparent;color:var(--ctx);font-family:var(--font-app);font-size:12px;cursor:pointer}
+.g-addrow:hover{border-color:var(--acc);color:var(--acc)}
+.eb-subslist{margin-top:4px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ek-sub{display:flex;align-items:center;gap:5px;font-size:10px;color:#fff;line-height:16px;min-width:0}
+.ek-sub input[type=checkbox]{cursor:pointer;flex-shrink:0}
+.ek-sub span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ek-subx{background:none;border:none;color:rgba(255,255,255,.75);cursor:pointer;font-size:9px;padding:0;flex-shrink:0}
+.ek-subinp{width:100%;margin-top:3px;background:rgba(255,255,255,.14);border:none;border-radius:4px;color:#fff;font-family:var(--font-block);font-size:10px;padding:2px 6px;outline:none}
+.ek-subinp::placeholder{color:rgba(255,255,255,.6)}
 .eb-subs{pointer-events:auto;cursor:pointer;background:rgba(255,255,255,.16);border-radius:4px;padding:0 4px}
 .g-hd{display:flex;position:sticky;top:0;background:var(--cal);z-index:2;border-bottom:1px solid var(--cln);min-width:660px}
 .g-cor{width:140px;flex-shrink:0}
@@ -433,7 +434,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body.printing #calb{overflow:visible!important;height:auto!important}
-  #tb,#taskp,#vdiv,#ghost,#evmenu,#trz,#toasts,.ov,#gantt,#gFab,#subpop{display:none!important}
+  #tb,#taskp,#vdiv,#ghost,#evmenu,#trz,#toasts,.ov,#gantt{display:none!important}
   html,body{height:auto!important;overflow:visible!important;background:#fff!important}
   #main{height:auto!important;overflow:visible!important}
   #calp{flex:1!important;width:100%!important;background:#fff!important;overflow:visible!important}
@@ -462,7 +463,6 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <div id="ss-msg">Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.</div>
     <div id="ss-cred1">Developed by Mduval with the help of Mistral Code</div>
     <div id="ss-cred2">A fork of Chronos by Aleksei Avgustin · 2026</div>
-    <a id="ss-email" href="mailto:Alekseiavgustin25@gmail.com">Alekseiavgustin25@gmail.com</a>
   </div>
 </div>
 
@@ -1103,8 +1103,6 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 </div>
 
   <div id="gantt"></div>
-  <button class="gfab" id="gFab" style="display:none" onclick="openAddGantt()">＋ New task</button>
-  <div id="subpop"></div>
 
 <!-- SAVE MODAL -->
 <div class="ov" id="modSet">
@@ -1483,7 +1481,6 @@ function setView(v){
   document.getElementById('gspanSel').style.display=VIEW==='gantt'?'block':'none';
   document.getElementById('gspanSel').value=String(GSPAN);
   document.getElementById('gAddBtn').style.display=VIEW==='gantt'?'inline-block':'none';
-  document.getElementById('gFab').style.display=VIEW==='gantt'?'block':'none';
   render();
 }
 function gRenameInline(ev,nm){
@@ -1648,6 +1645,11 @@ function rGantt(){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.id='gdepsvg';body.appendChild(svg);
   g.appendChild(body);
+  const addB=document.createElement('button');
+  addB.className='g-addrow';
+  addB.textContent='\uff0b '+t('New task');
+  addB.onclick=()=>openAddGantt();
+  g.appendChild(addB);
   requestAnimationFrame(drawDeps);
 }
 
@@ -1766,34 +1768,14 @@ function subBadgeHtml(ev){
   const dn=ev.subs.filter(x=>x.n&&x.d).length;
   return '<span class="eb-subs">\u2611'+dn+'/'+tot+'</span>';
 }
-let subPopEid=null;
-function openSubPop(e,eid){
-  subPopEid=eid;
-  const ev=S.events.find(x=>x.id===eid);if(!ev) return;
-  const p=document.getElementById('subpop');
-  p.innerHTML='';
-  const h=document.createElement('div');h.className='sp-h';h.textContent=ev.name;p.appendChild(h);
-  (ev.subs||[]).forEach((sub,si)=>{
-    const row=document.createElement('div');row.className='sp-row';
-    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!sub.d;cb.style.cursor='pointer';
-    cb.onchange=()=>{sub.d=cb.checked;persistNow();rEvents();openSubPop(e,eid);};
-    const nm=document.createElement('span');nm.className='sp-nm';nm.textContent=sub.n;
-    if(sub.d)nm.style.cssText='text-decoration:line-through;opacity:.55';
-    const x=document.createElement('button');x.className='sp-x';x.textContent='\u2715';
-    x.onclick=()=>{ev.subs.splice(si,1);persistNow();rEvents();openSubPop(e,eid);};
-    row.appendChild(cb);row.appendChild(nm);row.appendChild(x);
-    p.appendChild(row);
-  });
-  const inp=document.createElement('input');inp.className='sp-inp';inp.placeholder=t('New subtask…');
-  inp.onkeydown=ev2=>{if(ev2.key==='Enter'){const v=inp.value.trim();if(v){(ev.subs=ev.subs||[]).push({n:v,d:false});persistNow();rEvents();openSubPop(e,eid);}}};
-  p.appendChild(inp);
-  p.style.display='block';
-  p.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-240))+'px';
-  p.style.top=Math.max(8,Math.min(e.clientY+14,window.innerHeight-200))+'px';
-  setTimeout(()=>inp.focus(),60);
+const wkSubOpen=new Set();
+function subsListHtml(ev){
+  const rows=(ev.subs||[]).map((sub,si)=>{
+    if(!sub.n) return '';
+    return '<div class="ek-sub"><input type="checkbox" data-si="'+si+'" '+(sub.d?'checked':'')+'><span'+(sub.d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+sub.n+'</span><button class="ek-subx" data-si="'+si+'">\u2715</button></div>';
+  }).join('');
+  return '<div class="eb-subslist">'+rows+'<input class="ek-subinp" placeholder="'+t('New subtask…')+'"></div>';
 }
-function closeSubPop(){const p=document.getElementById('subpop');if(p)p.style.display='none';subPopEid=null;}
-document.addEventListener('click',e=>{if(!e.target.closest('#subpop')&&!e.target.closest('.eb-subs')) closeSubPop();});
 function subBadge(ev){
   const tot=ev.subs?ev.subs.filter(x=>x.n).length:0;
   if(!tot) return '';
@@ -1858,12 +1840,16 @@ function mkBlock(ev,di,lt=0,wd=100){
   b.className='eb'+(ev.locked?' locked':'')+(ev.done?' done':'')+(ev.recurring?' recurring':'');
   b.dataset.eid=ev.id;b.dataset.di=di;
   const sm=startOf(ev,di);
-  b.style.cssText=`top:${(sm-HS*60)*(HPX/60)}px;height:${Math.max(ev.dur*(HPX/60),22)}px;background:${CC(ev.cat)};left:calc(${lt}% + 2px);width:calc(${wd}% - 4px)`;
+  const subsOpen=wkSubOpen.has(ev.id)&&ev.subs&&ev.subs.some(x=>x.n);
+  const baseH=Math.max(ev.dur*(HPX/60),22);
+  const listH=ev.subs?ev.subs.filter(x=>x.n).length*16+30:0;
+  b.style.cssText=`top:${(sm-HS*60)*(HPX/60)}px;height:${subsOpen?baseH+listH:baseH}px;background:${CC(ev.cat)};left:calc(${lt}% + 2px);width:calc(${wd}% - 4px)${subsOpen?';z-index:50':''}`;
   const noteHtml=ev.notes?`<div class="eb-note">${ev.notes.split('\n')[0]}</div>`:'';
   b.innerHTML=`
     <div class="eb-name">${ev.milestone?'◆ ':''}${ev.name}${ev.dayEnd!=null&&ev.dayEnd>ev.day?` → ${DAYS[ev.dayEnd]}`:''}</div>
     <div class="eb-time">${ft(sm)}–${ft(sm+ev.dur)}</div>
     ${noteHtml}
+    ${subsOpen?subsListHtml(ev):''}
     <div class="eb-ics">${subBadgeHtml(ev)} ${ev.done?'✓ ':''} ${ev.locked?'🔒':''} ${ev.recurring?'🔄':''}</div>
     <div class="eb-rsz"></div>`;
   b.addEventListener('dblclick',e=>{e.stopPropagation();closeMenu();openEditEv(ev.id);});
@@ -1872,7 +1858,14 @@ function mkBlock(ev,di,lt=0,wd=100){
   if(sbEl){
     sbEl.addEventListener('mousedown',e=>e.stopPropagation());
     sbEl.addEventListener('dblclick',e=>e.stopPropagation());
-    sbEl.addEventListener('click',e=>{e.stopPropagation();openSubPop(e,ev.id);});
+    sbEl.addEventListener('click',e=>{e.stopPropagation();if(wkSubOpen.has(ev.id))wkSubOpen.delete(ev.id);else wkSubOpen.add(ev.id);rEvents();});
+  }
+  if(subsOpen){
+    b.querySelectorAll('.ek-sub input[type=checkbox]').forEach(cb=>{cb.onchange=()=>{ev.subs[+cb.dataset.si].d=cb.checked;persistNow();rEvents();};});
+    b.querySelectorAll('.ek-subx').forEach(x=>{x.onclick=e=>{e.stopPropagation();ev.subs.splice(+x.dataset.si,1);persistNow();rEvents();};});
+    const ai=b.querySelector('.ek-subinp');
+    ai.addEventListener('mousedown',e=>e.stopPropagation());
+    ai.onkeydown=e=>{if(e.key==='Enter'){const v=ai.value.trim();if(v){ev.subs.push({n:v,d:false});persistNow();rEvents();}}};
   }
   b.addEventListener('mousedown',e=>{
     if(e.target.classList.contains('eb-rsz')){startResize(e,ev.id,di,b);return;}
@@ -3441,7 +3434,7 @@ const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'],MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const I18N_FR={
 // toolbar & tabs
-'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Task':'Tâche','View':'Vue','Project duration':'Durée du projet','1 week':'1 semaine','2 weeks':'2 semaines','8 weeks':'8 semaines','12 weeks':'12 semaines','Not available on this device':'Non disponible sur cet appareil','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos est conçu pour un écran d’ordinateur de plus de 768 px. Ouvre-le sur un ordinateur portable ou de bureau.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — le moment opportun','Week calendar':'Calendrier hebdo','…or open a schedule file (.json or Markdown .md):':'…ou ouvre un fichier de planning (.json ou Markdown .md) :','continues':'se poursuit','Subtasks':'Sous-tâches','Day':'Jour','New subtask…':'Nouvelle sous-tâche…','＋ Task':'＋ Tâche','Ends on this day':'Se termine ce jour-là','Double-click to rename':'Double-cliquez pour renommer','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Task':'Tâche','View':'Vue','Project duration':'Durée du projet','1 week':'1 semaine','2 weeks':'2 semaines','8 weeks':'8 semaines','12 weeks':'12 semaines','Not available on this device':'Non disponible sur cet appareil','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos est conçu pour un écran d’ordinateur de plus de 768 px. Ouvre-le sur un ordinateur portable ou de bureau.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — le moment opportun','Week calendar':'Calendrier hebdo','…or open a schedule file (.json or Markdown .md):':'…ou ouvre un fichier de planning (.json ou Markdown .md) :','continues':'se poursuit','Subtasks':'Sous-tâches','New task':'Nouvelle tâche','Day':'Jour','New subtask…':'Nouvelle sous-tâche…','＋ Task':'＋ Tâche','Ends on this day':'Se termine ce jour-là','Double-click to rename':'Double-cliquez pour renommer','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
 // modal subtitles
@@ -3480,7 +3473,7 @@ const I18N_FR={
 
 const I18N_ES={
 // toolbar & tabs
-'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Task':'Tarea','View':'Vista','Project duration':'Duración del proyecto','1 week':'1 semana','2 weeks':'2 semanas','8 weeks':'8 semanas','12 weeks':'12 semanas','Not available on this device':'No disponible en este dispositivo','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos está diseñado para pantallas de ordenador de más de 768 px. Ábrelo en un portátil o sobremesa.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — el momento oportuno','Week calendar':'Calendario semanal','…or open a schedule file (.json or Markdown .md):':'…o abre un archivo de horario (.json o Markdown .md):','continues':'continúa','Subtasks':'Subtareas','Day':'D\u00eda','New subtask…':'Nueva subtarea…','＋ Task':'＋ Tarea','Ends on this day':'Termina ese día','Double-click to rename':'Doble clic para renombrar','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Task':'Tarea','View':'Vista','Project duration':'Duración del proyecto','1 week':'1 semana','2 weeks':'2 semanas','8 weeks':'8 semanas','12 weeks':'12 semanas','Not available on this device':'No disponible en este dispositivo','Kairos is designed for desktop use and requires a screen wider than 768px. Please open it on a laptop or desktop computer.':'Kairos está diseñado para pantallas de ordenador de más de 768 px. Ábrelo en un portátil o sobremesa.','\u03ba\u03b1\u03b9\u03c1\u03cc\u03c2 \u2014 the opportune moment':'καιρός — el momento oportuno','Week calendar':'Calendario semanal','…or open a schedule file (.json or Markdown .md):':'…o abre un archivo de horario (.json o Markdown .md):','continues':'continúa','Subtasks':'Subtareas','New task':'Nueva tarea','Day':'D\u00eda','New subtask…':'Nueva subtarea…','＋ Task':'＋ Tarea','Ends on this day':'Termina ese día','Double-click to rename':'Doble clic para renombrar','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Añadir una lista de tareas','Calendar Hours':'Horas visibles','Clear All Tasks':'Borrar todas las tareas','Cut Task':'Cortar una tarea','Daily Target Hours':'Objetivo de horas diario','Display Settings':'Preferencias de visualización','Export ICS':'Exportar a ICS','Export PDF':'Exportar a PDF','Keyboard Shortcuts':'Atajos de teclado','Load Schedule':'Cargar un horario','Remove Event':'Eliminar el evento','Save Schedule':'Guardar el horario','Start Over':'Empezar de nuevo','Welcome to Kairos':'Bienvenido a Kairos',
 // modal subtitles
