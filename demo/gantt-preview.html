@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Kairos — Aperçu de la vue Gantt</title>
+<style>
+:root{--bg:#0a0a09;--cal:#0d0d0c;--cln:#2e2c28;--ctx:#b3b0a5;--ctm:#a8a599;--selbg:#1c1b17;--selfg:#fff;--font-app:'Segoe UI',sans-serif;--font-cal:Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-app);background:var(--bg);color:var(--ctx);display:flex;flex-direction:column;align-items:center;padding:30px 16px}
+h1{font-family:var(--font-cal);font-size:26px;color:#f8f6f1;margin-bottom:4px}
+h1 em{color:#e05a2b;font-style:normal}
+.sub{font-size:12px;color:var(--ctm);margin-bottom:22px}
+#gantt{width:1140px;max-width:100%;display:flex;flex-direction:column;background:var(--cal);border:1px solid var(--cln);border-radius:12px;overflow:hidden}
+.g-hd{display:flex;background:var(--cal);border-bottom:1px solid var(--cln)}
+.g-cor{width:140px;flex-shrink:0;border-right:1px solid var(--cln)}
+.g-dh{flex:1;text-align:center;padding:9px 0;font-family:var(--font-cal);font-size:13px;color:var(--ctx);border-left:1px solid var(--cln);text-transform:uppercase;letter-spacing:1px}
+.g-dh.today{color:#e05a2b}
+.g-rows{position:relative}
+.g-row{display:flex;height:38px;border-bottom:1px solid var(--cln)}
+.g-lbl{width:140px;flex-shrink:0;font-size:11px;color:var(--ctx);padding:0 10px;display:flex;align-items:center;border-right:1px solid var(--cln);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-track{flex:1;position:relative}
+.g-grid{position:absolute;inset:0;display:flex;pointer-events:none}
+.g-grid>div{flex:1;border-left:1px solid var(--cln)}
+.g-bar{position:absolute;top:8px;height:21px;border-radius:5px;overflow:hidden}
+.g-bar span{font-size:9px;color:#fff;padding:0 5px;line-height:21px;white-space:nowrap;display:block}
+.g-bar.ms{width:17px!important;height:17px;top:10px;border-radius:2px;transform:rotate(45deg);background:#F2A028!important;box-shadow:0 0 0 2px var(--cal)}
+.g-now{position:absolute;top:-9px;bottom:-9px;width:2px;background:#4A8DEF;pointer-events:none;z-index:1}
+#gdepsvg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+path.g-dep{fill:none;stroke:var(--ctx);stroke-width:1.5}
+polygon.g-dep{fill:var(--ctx);stroke:none}
+.legend{display:flex;gap:22px;margin-top:20px;font-size:11px;color:var(--ctm);flex-wrap:wrap;justify-content:center}
+.legend b{color:var(--ctx)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.dia{display:inline-block;width:10px;height:10px;background:#F2A028;transform:rotate(45deg);vertical-align:-1px;margin-right:7px;border-radius:2px}
+</style>
+</head>
+<body>
+<h1>Kair<em>os</em> — vue Gantt</h1>
+<div class="sub">Aperçu statique de démonstration : barres par tâche, flèches de dépendance, jalons (losanges) et ligne bleue « maintenant »</div>
+
+<div id="gantt">
+  <div class="g-hd">
+    <div class="g-cor"></div>
+    <div class="g-dh">Lun 12</div><div class="g-dh today">Mar 13</div><div class="g-dh">Mer 14</div><div class="g-dh">Jeu 15</div><div class="g-dh">Ven 16</div><div class="g-dh">Sam 17</div><div class="g-dh">Dim 18</div>
+  </div>
+  <div class="g-rows" id="rows">
+    <div class="g-row"><div class="g-lbl">Kickoff projet</div><div class="g-track"><div class="g-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="g-bar" style="left:151px;width:18px;background:#4A8DEF"><span>9h–10h30</span></div></div></div>
+    <div class="g-row"><div class="g-lbl">Cahier des charges</div><div class="g-track"><div class="g-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="g-bar" style="left:163px;width:24px;background:#4A8DEF"><span>10h30–12h30</span></div></div></div>
+    <div class="g-row"><div class="g-lbl">Développement</div><div class="g-track"><div class="g-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="g-bar" style="left:292px;width:93px;background:#5AAD8C"><span>mar 9h – 17h</span></div></div></div>
+    <div class="g-row"><div class="g-lbl">Tests</div><div class="g-track"><div class="g-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="g-bar" style="left:432px;width:78px;background:#4A8DEF"><span>mer 9h – 13h</span></div></div></div>
+    <div class="g-row"><div class="g-lbl">Revue client</div><div class="g-track"><div class="g-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="g-bar ms" style="left:443px;margin-left:-8px"></div></div></div>
+    <div class="g-row"><div class="g-lbl">Déploiement</div><div class="g-track"><div class="g-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="g-bar" style="left:572px;width:39px;background:#7B6DD9"><span>jeu 9h – 11h</span></div></div></div>
+    <div class="g-row"><div class="g-lbl">Mise en ligne</div><div class="g-track"><div class="g-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="g-bar ms" style="left:793px;margin-left:-8px"></div></div></div>
+    <div class="g-now" style="left:350px"></div>
+    <svg id="gdepsvg" width="1120" height="266">
+      <path class="g-dep" d="M 169 19 H 166 V 57 H 159"></path><polygon class="g-dep" points="160,53 160,61 166,57"></polygon>
+      <path class="g-dep" d="M 187 57 H 239 V 95 H 287"></path><polygon class="g-dep" points="288,91 288,99 294,95"></polygon>
+      <path class="g-dep" d="M 385 95 H 408 V 133 H 427"></path><polygon class="g-dep" points="428,129 428,137 434,133"></polygon>
+      <path class="g-dep" d="M 510 133 H 472 V 171 H 446"></path><polygon class="g-dep" points="447,167 447,175 453,171"></polygon>
+      <path class="g-dep" d="M 452 171 H 512 V 209 H 567"></path><polygon class="g-dep" points="568,205 568,213 574,209"></polygon>
+      <path class="g-dep" d="M 611 209 H 698 V 247 H 780"></path><polygon class="g-dep" points="781,243 781,251 787,247"></polygon>
+    </svg>
+  </div>
+</div>
+
+<div class="legend">
+  <span><b>Tâche</b> — barre de la couleur de sa catégorie</span>
+  <span><span class="dia"></span><b>Jalon</b> — losange doré</span>
+  <span><b>→</b> dépendance (prérequis → tâche)</span>
+  <span><span class="sw" style="background:#4A8DEF"></span>Ligne bleue = maintenant</span>
+</div>
+</body>
+</html>
