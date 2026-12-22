@@ -1762,13 +1762,13 @@ function addSub(){
   const v=inp.value.trim();if(!v) return;
   _subDraft.push({n:v,d:false});inp.value='';rSubs();inp.focus();
 }
-function subBadgeHtml(ev){
+function subBadgeHtml(ev,open){
   const tot=ev.subs?ev.subs.filter(x=>x.n).length:0;
   if(!tot) return '';
   const dn=ev.subs.filter(x=>x.n&&x.d).length;
-  return '<span class="eb-subs">\u2611'+dn+'/'+tot+'</span>';
+  return '<span class="eb-subs">\u2611'+dn+'/'+tot+' '+(open?'\u25b4':'\u25be')+'</span>';
 }
-const wkSubOpen=new Set();
+const wkSubClosed=new Set();
 function subsListHtml(ev){
   const rows=(ev.subs||[]).map((sub,si)=>{
     if(!sub.n) return '';
@@ -1840,7 +1840,7 @@ function mkBlock(ev,di,lt=0,wd=100){
   b.className='eb'+(ev.locked?' locked':'')+(ev.done?' done':'')+(ev.recurring?' recurring':'');
   b.dataset.eid=ev.id;b.dataset.di=di;
   const sm=startOf(ev,di);
-  const subsOpen=wkSubOpen.has(ev.id)&&ev.subs&&ev.subs.some(x=>x.n);
+  const subsOpen=ev.subs&&ev.subs.some(x=>x.n)&&!wkSubClosed.has(ev.id);
   const baseH=Math.max(ev.dur*(HPX/60),22);
   const listH=ev.subs?ev.subs.filter(x=>x.n).length*16+30:0;
   b.style.cssText=`top:${(sm-HS*60)*(HPX/60)}px;height:${subsOpen?baseH+listH:baseH}px;background:${CC(ev.cat)};left:calc(${lt}% + 2px);width:calc(${wd}% - 4px)${subsOpen?';z-index:50':''}`;
@@ -1850,7 +1850,7 @@ function mkBlock(ev,di,lt=0,wd=100){
     <div class="eb-time">${ft(sm)}–${ft(sm+ev.dur)}</div>
     ${noteHtml}
     ${subsOpen?subsListHtml(ev):''}
-    <div class="eb-ics">${subBadgeHtml(ev)} ${ev.done?'✓ ':''} ${ev.locked?'🔒':''} ${ev.recurring?'🔄':''}</div>
+    <div class="eb-ics">${subBadgeHtml(ev,subsOpen)} ${ev.done?'✓ ':''} ${ev.locked?'🔒':''} ${ev.recurring?'🔄':''}</div>
     <div class="eb-rsz"></div>`;
   b.addEventListener('dblclick',e=>{e.stopPropagation();closeMenu();openEditEv(ev.id);});
   b.addEventListener('contextmenu',e=>{e.preventDefault();showMenu(e,ev.id);});
@@ -1858,7 +1858,7 @@ function mkBlock(ev,di,lt=0,wd=100){
   if(sbEl){
     sbEl.addEventListener('mousedown',e=>e.stopPropagation());
     sbEl.addEventListener('dblclick',e=>e.stopPropagation());
-    sbEl.addEventListener('click',e=>{e.stopPropagation();if(wkSubOpen.has(ev.id))wkSubOpen.delete(ev.id);else wkSubOpen.add(ev.id);rEvents();});
+    sbEl.addEventListener('click',e=>{e.stopPropagation();if(wkSubClosed.has(ev.id))wkSubClosed.delete(ev.id);else wkSubClosed.add(ev.id);rEvents();});
   }
   if(subsOpen){
     b.querySelectorAll('.ek-sub input[type=checkbox]').forEach(cb=>{cb.onchange=()=>{ev.subs[+cb.dataset.si].d=cb.checked;persistNow();rEvents();};});
