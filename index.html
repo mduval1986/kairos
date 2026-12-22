@@ -63,8 +63,8 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 @media(max-width:768px){#smallscreen{display:flex}#tb,#main{display:none!important}}
 
 /* ── TOOLBAR ──────────────────────────────────────────────────────────── */
-#tb{height:76px;background:var(--tb);border-bottom:1px solid var(--cln);display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0;z-index:100}
-.tb-l{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden}
+#tb{min-height:76px;height:auto;background:var(--tb);border-bottom:1px solid var(--cln);display:flex;align-items:center;flex-wrap:wrap;padding:10px 20px;gap:10px;row-gap:8px;flex-shrink:0;z-index:100}
+.tb-l{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap;row-gap:8px}
 .logo{display:flex;align-items:center;gap:9px;font-family:'Instrument Serif',serif;font-size:26px;color:var(--wht);letter-spacing:-.5px;white-space:nowrap;flex-shrink:0}
 .logo-ic{width:44px;height:44px;flex-shrink:0}
 .logo em{color:var(--acc);font-style:italic}
@@ -1123,6 +1123,7 @@ let returnToOrigPos = false; // return tasks to original list position
 //   recDays(int[]), recPos({dayIdx:startMin}), bwGroup(1|2)
 let S={tasks:[],events:[],ws:getMon(new Date()),bwView:1,nid:1};
 let showWeekend=true; // Settings → Weekend visibility
+let ALLOW_OVERLAP=false; // Settings → allow overlapping events (shown side by side)
 let hiddenCats=[]; // categories hidden by the filter chips
 const catOn=c=>!hiddenCats.includes(c);
 const FONT_OPTIONS=[
@@ -1582,9 +1583,10 @@ function rStats(){
   footer.style.cssText='margin-top:28px;padding-top:16px;border-top:1px solid var(--divc);text-align:center';
   footer.innerHTML=`
     <div style="font-family:'Instrument Serif',serif;font-size:16px;color:var(--pt);margin-bottom:4px">Kairos</div>
-    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pm);letter-spacing:.5px;margin-bottom:2px">Developed by Aleksei Avgustin · 2026</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pm);letter-spacing:.5px;margin-bottom:2px">${t('Developed by Mduval with the help of Mistral Code')}</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pm);letter-spacing:.5px;margin-bottom:2px">${t('A fork of Chronos by Aleksei Avgustin · 2026')}</div>
     <a href="mailto:Alekseiavgustin25@gmail.com" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--acc);text-decoration:none;letter-spacing:.3px">Alekseiavgustin25@gmail.com</a>
-    <div style="font-size:9px;color:var(--pm);margin-top:8px;line-height:1.5;opacity:.7">Built with the assistance of Claude AI<br>by Anthropic</div>`;
+    <div style="font-size:9px;color:var(--pm);margin-top:8px;line-height:1.5;opacity:.7">Chronos originally built with the assistance of Claude AI<br>by Anthropic</div>`;
   c.appendChild(footer);
 }
 
@@ -1706,7 +1708,7 @@ document.addEventListener('mousemove',e=>{
     const ev=S.events.find(x=>x.id===resize.eid);
     if(ev){
       const sm=startOf(ev,resize.di);
-      const ok=!hasConflict(resize.di,sm,newDur,ev.id);
+      const ok=ALLOW_OVERLAP||!hasConflict(resize.di,sm,newDur,ev.id);
       resize.block.style.outline=ok?'':'2px solid #E85D4A';
       if(ok){
         ev.dur=newDur;
@@ -1749,7 +1751,7 @@ document.addEventListener('mousemove',e=>{
     const pos=getDropPos(e.clientX,e.clientY,drag.offsetY||0);
     if(pos){
       const excl=drag.type==='event'?drag.eid:null;
-      const bad=hasConflict(pos.di,pos.startMin,drag.dur,excl);
+      const bad=!ALLOW_OVERLAP&&hasConflict(pos.di,pos.startMin,drag.dur,excl);
       const dp=document.getElementById('dp-'+pos.di);
       if(dp){
         dp.style.display='block';
@@ -1809,7 +1811,7 @@ document.addEventListener('mouseup',e=>{
       }
     } else if(onCal(cx,cy)){
       const pos=getDropPos(cx,cy,drag.offsetY||0);
-      if(pos&&!hasConflict(pos.di,pos.startMin,drag.dur,drag.eid)){
+      if(pos&&(ALLOW_OVERLAP||!hasConflict(pos.di,pos.startMin,drag.dur,drag.eid))){
         snap();
         const ev=S.events.find(x=>x.id===drag.eid);
         if(ev){
@@ -2152,6 +2154,7 @@ function dupEvent(eid){
       placed=true;break;
     }
   }
+  if(!placed&&ALLOW_OVERLAP){newEv.startMin=baseSm;newEv.day=checkDay;placed=true;}
   if(!placed){toast('No room to duplicate — calendar is full on that day','warn');return;}
   snap();
   S.events.push(newEv);
@@ -2392,7 +2395,7 @@ document.addEventListener('keydown', e=>{
 
 // ── SAVE / LOAD ────────────────────────────────────────────────────────────
 function snapshot(){
-  return {tasks:S.tasks,events:S.events,nid:S.nid,proj:document.getElementById('projName').value,ws:S.ws.toISOString(),cats:CATS,dayGoalHours,calHs:HS,calHe:HE,returnToOrigPos,weekends:showWeekend,fonts:FONTS,lang:LANG,theme:THEME,hiddenCats:hiddenCats};
+  return {tasks:S.tasks,events:S.events,nid:S.nid,proj:document.getElementById('projName').value,ws:S.ws.toISOString(),cats:CATS,dayGoalHours,calHs:HS,calHe:HE,returnToOrigPos,weekends:showWeekend,fonts:FONTS,lang:LANG,theme:THEME,hiddenCats:hiddenCats,ov:ALLOW_OVERLAP};
 }
 document.getElementById('saveBtn').onclick=()=>{
   document.getElementById('codeOut').textContent=btoa(unescape(encodeURIComponent(JSON.stringify(snapshot()))));
@@ -2456,6 +2459,7 @@ function applyLoaded(d){
   if(d.lang){LANG=d.lang;localStorage.setItem('kairos_lang',LANG);}
   if(d.theme){THEME=d.theme;localStorage.setItem('kairos_theme',THEME);applyTheme();}
   hiddenCats=Array.isArray(d.hiddenCats)?d.hiddenCats.filter(c=>CATS.some(x=>x.id===c)):[];
+  if(typeof d.ov==='boolean') ALLOW_OVERLAP=d.ov;
   applyFonts();applyWeekend();applyLang();
   hist=[];fut=[];
 }
@@ -2672,7 +2676,7 @@ const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
 const I18N={
 // toolbar & tabs
-'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie',
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
 // modal subtitles
@@ -2734,6 +2738,7 @@ function applyLang(){
 function openSettings(){
   document.getElementById('setLang').value=LANG;
   document.getElementById('setTheme').value=THEME;
+  document.getElementById('setOv').value=ALLOW_OVERLAP?'1':'0';
   document.getElementById('setWe').value=showWeekend?'1':'0';
   document.getElementById('setFontApp').innerHTML=FONT_OPTIONS.map(f=>`<option value="${f.k}" ${f.v===FONTS.app?'selected':''}>${f.label}</option>`).join('');
   document.getElementById('setFontBlock').innerHTML=FONT_OPTIONS.map(f=>`<option value="${f.k}" ${f.v===FONTS.block?'selected':''}>${f.label}</option>`).join('');
@@ -2743,6 +2748,7 @@ function openSettings(){
 function applySettings(){
   LANG=document.getElementById('setLang').value==='fr'?'fr':'en';
   localStorage.setItem('kairos_lang',LANG);
+  ALLOW_OVERLAP=document.getElementById('setOv').value==='1';
   THEME=document.getElementById('setTheme').value||'dark';
   localStorage.setItem('kairos_theme',THEME);
   applyTheme();
@@ -2844,7 +2850,7 @@ function updateDrawPreview(){
   preview.querySelector('.dp-lbl').textContent=
     ft(clampedLo)+'–'+ft(clampedLo+dur)+' ('+fd(dur)+')';
   // Red tint if conflicts
-  const bad=hasConflict(drawState.di,clampedLo,dur);
+  const bad=!ALLOW_OVERLAP&&hasConflict(drawState.di,clampedLo,dur);
   preview.style.borderColor=bad?'#E85D4A':'var(--acc)';
   preview.style.background=bad?'rgba(232,93,74,.18)':'var(--accg)';
   drawState._lo=clampedLo;drawState._dur=dur;drawState._bad=bad;
@@ -2906,7 +2912,7 @@ function saveQuick(){
   const di=parseInt(document.getElementById('qcDay').value);
   const startMin=parseInt(document.getElementById('qcStart').value);
   const dur=parseInt(document.getElementById('qcDur').value);
-  if(hasConflict(di,startMin,dur)){toast('Conflict with another event','err');return;}
+  if(!ALLOW_OVERLAP&&hasConflict(di,startMin,dur)){toast('Conflict with another event','err');return;}
   snap();
   S.events.push({id:S.nid++,tid:null,name,cat:qcSelCat||'Other',dur,notes:'',
     day:di,startMin,locked:false,done:false,recurring:'',recDays:null,recPos:{},bwGroup:S.bwView});
