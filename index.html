@@ -160,7 +160,7 @@ polygon.g-dep{fill:var(--ctx);stroke:none}
 .eb.done .eb-name{text-decoration:line-through;opacity:.55}
 .eb.done{filter:saturate(.35)!important;opacity:.7}
 .eb-name{font-family:var(--font-block);font-size:var(--block-fs);font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.eb-cont{position:absolute;left:2px;right:2px;border-radius:8px;opacity:.32;border:1.5px dashed rgba(255,255,255,.6);pointer-events:none;display:flex;align-items:flex-start;padding:4px 6px;overflow:hidden}
+.eb-cont{position:absolute;left:2px;right:2px;border-radius:8px;opacity:.5;border:1.5px dashed rgba(255,255,255,.6);pointer-events:none;display:flex;align-items:flex-start;padding:4px 6px;overflow:hidden}
 .eb-cont-nm{font-family:var(--font-block);font-size:var(--block-fs);font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eb-cont-t{opacity:.8;font-weight:400}
 .eb-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,.5);margin-top:1px;pointer-events:none}
@@ -1464,7 +1464,7 @@ function setGSpan(v){
 }
 function ganttSegs(ev,N){
   const segs=[];
-  const spanMin=N*(HE-HS)*60;
+  const spanMin=N*7*(HE-HS)*60;
   const r=ev.recurring||'';
   const de=(ev.dayEnd!=null)?ev.dayEnd:null;
   if(de!=null){
@@ -1474,7 +1474,7 @@ function ganttSegs(ev,N){
     const endWk=wk+(de<ev.day?1:0);
     const m1=(wk*7+ev.day)*(HE-HS)*60+(st-HS*60);
     const m2=(endWk*7+de)*(HE-HS)*60+(en-HS*60);
-    if(m2>m1&&m1<spanMin) segs.push([m1,m2,`${DAYS[ev.day]} ${ft(st)} \u2192 ${DAYS[de]} ${ft(en)} ${ev.name}`]);
+    if(m2>m1&&m1<spanMin) segs.push([m1,Math.min(m2,spanMin),`${DAYS[ev.day]} ${ft(st)} \u2192 ${DAYS[de]} ${ft(en)} ${ev.name}`]);
     return segs;
   }
   for(let w=0;w<N;w++){
@@ -2905,7 +2905,7 @@ function pdfStatsHtml(){
 function doExportGanttPDF(orient){
   const title=document.getElementById('projName').value||'Schedule';
   const wLabel=document.getElementById('wlabel').textContent;
-  const span=GSPAN*(HE-HS)*60;
+  const span=GSPAN*7*(HE-HS)*60;
   const list=S.events.filter(ev=>ganttSegs(ev,GSPAN).length)
     .slice().sort((a,b)=>(Math.min(...ganttSegs(a,GSPAN).map(x=>x[0]))-Math.min(...ganttSegs(b,GSPAN).map(x=>x[0]))));
   let rows='';
@@ -2948,7 +2948,7 @@ footer{margin-top:10px;font-size:8px;color:#aaa;text-align:right}
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 128 128"><circle cx="64" cy="64" r="56" fill="#0a0a09" stroke="#F2A028" stroke-width="8"/><line x1="54" y1="40" x2="54" y2="88" stroke="#f8f6f1" stroke-width="7" stroke-linecap="round"/><line x1="54" y1="64" x2="82" y2="46" stroke="#F2A028" stroke-width="7" stroke-linecap="round"/><line x1="54" y1="64" x2="84" y2="84" stroke="#e05a2b" stroke-width="7" stroke-linecap="round"/><circle cx="54" cy="64" r="6" fill="#f8f6f1"/><circle cx="82" cy="46" r="9" fill="#e05a2b"/></svg><h1 style="margin:0">${title} - Gantt</h1></div>
 <div class="sub">${wLabel}</div>
 <div id="gantt">
-  <div class="g-hd"><div class="g-cor">${t('Category')} / ${t('Tasks')}</div>${Array.from({length:GSPAN*7},(_,i)=>{const w=Math.floor(i/7),di=i%7;const dt=addD(S.ws,i);return `<div class="g-dh${di===0&&w>0?' wkb':''}">${DAYS[di]} ${dt.getDate()}</div>`;}).join('')}</div>
+  <div class="g-hd"><div class="g-cor">${t('Tasks')} / ${t('Category')}</div>${Array.from({length:GSPAN*7},(_,i)=>{const w=Math.floor(i/7),di=i%7;const dt=addD(S.ws,i);return `<div class="g-dh${di===0&&w>0?' wkb':''}">${DAYS[di]} ${dt.getDate()}</div>`;}).join('')}</div>
   <div id="grows" style="position:relative">${rows}<svg id="gdepsvg"></svg></div>
 </div>
 <footer>Kairos - fork of Chronos by Aleksei Avgustin - 2026</footer>
