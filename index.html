@@ -18,7 +18,7 @@
   --lck:#4a9eff;--wht:#f8f6f1;--divc:#d4d0c8;
   --sh:0 4px 24px rgba(0,0,0,.22);--sh2:0 10px 44px rgba(0,0,0,.38);
   --r:8px;
-  --font-app:'DM Sans',sans-serif;--font-block:'DM Sans',sans-serif;--block-fs:11px;
+  --font-app:'DM Sans',sans-serif;--font-block:'DM Sans',sans-serif;--font-cal:'Instrument Serif',serif;--block-fs:11px;
   --tb:#0f0f0e;--card:#1c1b17;--cardtx:#f8f6f1;--inp:#ffffff;--pop:#141412;--poptx:#d6d3c8;--hov:rgba(255,255,255,.06);
   --zebra:rgba(255,255,255,.03);
 }
@@ -83,7 +83,7 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 .arr:hover{border-color:var(--pm);color:var(--wht)}
 .todaybtn{font-family:'JetBrains Mono',monospace;font-size:10px;background:none;border:1px solid var(--cln);border-radius:6px;color:var(--ctx);padding:5px 10px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:all .15s}
 .todaybtn:hover{border-color:var(--pm);color:var(--wht)}
-#wlabel{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ctx);text-align:center;letter-spacing:.3px;white-space:nowrap}
+#wlabel{font-family:var(--font-cal);font-size:11px;color:var(--ctx);text-align:center;letter-spacing:.3px;white-space:nowrap}
 #wlabel em{color:#666;font-style:normal;margin-left:6px}
 .wtog{display:flex;background:var(--bg);border:1px solid var(--cln);border-radius:6px;overflow:hidden}
 .wtog button{background:none;border:none;color:var(--pm);font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 10px;cursor:pointer;transition:all .15s;letter-spacing:.5px}
@@ -91,12 +91,30 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 
 /* ── MAIN ─────────────────────────────────────────────────────────────── */
 #main{flex:1;display:flex;overflow:hidden}
+#gantt{flex:1;display:none;flex-direction:column;overflow:auto;background:var(--cal);min-width:0}
+#gantt.on{display:flex}
+.g-hd{display:flex;position:sticky;top:0;background:var(--cal);z-index:2;border-bottom:1px solid var(--cln);min-width:600px}
+.g-cor{width:140px;flex-shrink:0;border-right:1px solid var(--cln)}
+.g-dh{flex:1;text-align:center;padding:8px 0;font-family:var(--font-cal);font-size:13px;color:var(--ctx);border-left:1px solid var(--cln);text-transform:uppercase;letter-spacing:1px}
+.g-dh.today{color:var(--acc)}
+.g-row{display:flex;height:38px;min-width:600px;border-bottom:1px solid var(--cln)}
+.g-lbl{width:140px;flex-shrink:0;font-family:var(--font-app);font-size:11px;color:var(--ctx);padding:0 10px;display:flex;align-items:center;border-right:1px solid var(--cln);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-track{flex:1;position:relative}
+.g-grid{position:absolute;inset:0;display:flex;pointer-events:none}
+.g-grid>div{flex:1;border-left:1px solid var(--cln)}
+.g-bar{position:absolute;top:8px;height:21px;border-radius:5px;cursor:pointer;min-width:6px;overflow:hidden}
+.g-bar:hover{outline:2px solid var(--acc)}
+.g-bar span{font-family:var(--font-block);font-size:9px;color:#fff;padding:0 5px;line-height:21px;white-space:nowrap;display:block}
+#gdepsvg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+path.g-dep{fill:none;stroke:var(--ctx);stroke-width:1.5}
+polygon.g-dep{fill:var(--ctx);stroke:none}
+.vbtn.sel{background:var(--selbg);color:var(--selfg)!important;border-color:var(--selbg)}
 #calp{flex:0 0 62%;display:flex;flex-direction:column;background:var(--cal);overflow:hidden}
 #calh{display:flex;background:#090908;border-bottom:1px solid var(--cln);flex-shrink:0}
 .tgut{width:52px;flex-shrink:0}
 .dh{flex:1;padding:8px 6px 6px;text-align:center;border-left:1px solid var(--cln);position:relative}
-.dh-n{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ctx);text-transform:uppercase;letter-spacing:1px}
-.dh-d{font-family:'Instrument Serif',serif;font-size:21px;color:var(--wht);margin-top:1px}
+.dh-n{font-family:var(--font-cal);font-size:10px;color:var(--ctx);text-transform:uppercase;letter-spacing:1px}
+.dh-d{font-family:var(--font-cal);font-size:21px;color:var(--wht);margin-top:1px}
 .dh-bar{height:3px;border-radius:2px;margin:4px 4px 0;overflow:hidden;background:var(--cln);display:flex}
 .dh-bar-seg{height:100%;transition:width .3s}
 .dh.today .dh-n,.dh.today .dh-d{color:var(--acc)}
@@ -107,7 +125,7 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 #calgrid{display:flex}
 #tlabs{width:52px;flex-shrink:0;position:sticky;left:0;z-index:5;background:var(--cal)}
 .tl{height:80px;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 8px 0 0}
-.tl span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ctm);letter-spacing:.3px}
+.tl span{font-family:var(--font-cal);font-size:10px;color:var(--ctm);letter-spacing:.3px}
 #dcols{flex:1;display:flex;cursor:crosshair}
 .dcol{flex:1;border-left:1px solid var(--cln);position:relative;min-width:0;cursor:crosshair}
 .hrow{height:80px;border-bottom:1px solid var(--cln)}
@@ -376,7 +394,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body.printing #calb{overflow:visible!important;height:auto!important}
-  #tb,#taskp,#vdiv,#ghost,#evmenu,#trz,#toasts,.ov{display:none!important}
+  #tb,#taskp,#vdiv,#ghost,#evmenu,#trz,#toasts,.ov,#gantt{display:none!important}
   html,body{height:auto!important;overflow:visible!important;background:#fff!important}
   #main{height:auto!important;overflow:visible!important}
   #calp{flex:1!important;width:100%!important;background:#fff!important;overflow:visible!important}
@@ -431,6 +449,9 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <button class="xbtn" onclick="openAI()" title="AI assistant guide" style="color:#7B6DD9;border-color:rgba(123,109,217,.35)">✦ AI</button>
   </div>
   <div class="tb-r">
+    <button class="xbtn vbtn sel" id="vwWeek" onclick="setView('week')">📅 Week</button>
+    <button class="xbtn vbtn" id="vwGantt" onclick="setView('gantt')">📊 Gantt</button>
+    <div class="vsep"></div>
     <button class="todaybtn" id="todayBtn" title="Jump to today (T)">Today</button>
     <button class="arr" id="prevW" title="Previous week (←)">‹</button>
     <span id="wlabel"></span>
@@ -457,7 +478,9 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 
   <div id="taskp">
     <div id="catFilter"></div>
-    <div id="trz"><div id="trz-top"><div class="ti">↩</div><div class="tl2">Return to tasks</div></div><div id="trz-bot"><div class="ti">🗑</div><div class="tl2">Delete</div></div></div>
+    <div id="trz"><div id="trz-top"><div class="ti">↩</div><div class="tl2">Return to tasks</div></div><div id="trz-bot"><div class="ti">🗑</div>
+
+  <div id="gantt"></div><div class="tl2">Delete</div></div></div>
     <div class="ptabs">
       <button class="ptab on" onclick="switchTab('tasks',this)">Tasks</button>
       <button class="ptab" onclick="switchTab('outline',this)">Outline</button>
@@ -751,6 +774,14 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
   <div class="fg">
     <label class="fl">Notes <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:9px">(optional)</span></label>
     <textarea class="fi" id="tNotes" rows="2" placeholder="Add details…" style="resize:vertical;min-height:60px"></textarea>
+  </div>
+  <div class="fg" id="evDepsFg" style="display:none">
+    <label class="fl">Depends on</label>
+    <div class="frow" style="margin-bottom:6px">
+      <select class="fi" id="evDepSel" style="flex:1;cursor:pointer"></select>
+      <button class="btn btn-s" onclick="addDep()" style="flex-shrink:0">＋ Add</button>
+    </div>
+    <div id="evDepList" style="display:flex;flex-direction:column;gap:5px"></div>
   </div>
   <div class="fg">
     <label class="fl">Repeats</label>
@@ -1136,6 +1167,7 @@ let ALLOW_OVERLAP=false; // Settings → allow overlapping events (shown side by
 let hiddenCats=[]; // categories hidden by the filter chips
 const catOn=c=>!hiddenCats.includes(c);
 const FONT_OPTIONS=[
+  {k:'inserif',label:'Instrument Serif (serif, default for calendar)',v:"'Instrument Serif',serif"},
   {k:'dmsans',label:'DM Sans (default, sans-serif)',v:"'DM Sans',sans-serif"},
   {k:'inter',label:'Inter (sans-serif)',v:"'Inter',sans-serif"},
   {k:'nunito',label:'Nunito (sans-serif)',v:"'Nunito',sans-serif"},
@@ -1152,10 +1184,12 @@ const FONT_OPTIONS=[
   {k:'georgia',label:'Georgia (system, serif)',v:"Georgia,'Times New Roman',serif"},
   {k:'system',label:'System UI (sans-serif)',v:"system-ui,-apple-system,'Segoe UI',sans-serif"},
 ];
-let FONTS={app:FONT_OPTIONS[0].v,block:FONT_OPTIONS[0].v,blockFs:11};
+let FONTS={app:FONT_OPTIONS[0].v,block:FONT_OPTIONS[0].v,cal:"'Instrument Serif',serif",blockFs:11};
 function applyFonts(){
+  if(!FONTS.cal) FONTS.cal="'Instrument Serif',serif";
   document.documentElement.style.setProperty('--font-app',FONTS.app);
   document.documentElement.style.setProperty('--font-block',FONTS.block);
+  document.documentElement.style.setProperty('--font-cal',FONTS.cal);
   document.documentElement.style.setProperty('--block-fs',FONTS.blockFs+'px');
 }
 function applyWeekend(){document.body.classList.toggle('no-we',!showWeekend);}
@@ -1263,6 +1297,7 @@ function toggleCatVis(id){
   persistNow();render();
 }
 function render(){
+  if(VIEW==='gantt') rGantt();
   rCatFilter();
   rHead();rTLabs();rDCols();rEvents();rTasks();rWLabel();rNowLine();
   // Only re-render tab content if that tab is active
@@ -1320,6 +1355,124 @@ function rDCols(){
     col.appendChild(dp);
     c.appendChild(col);
   }
+}
+
+let VIEW='week';
+function setView(v){
+  VIEW=(v==='gantt')?'gantt':'week';
+  localStorage.setItem('kairos_view',VIEW);
+  document.getElementById('main').style.display=VIEW==='week'?'flex':'none';
+  document.getElementById('gantt').classList.toggle('on',VIEW==='gantt');
+  document.getElementById('vwWeek').classList.toggle('sel',VIEW==='week');
+  document.getElementById('vwGantt').classList.toggle('sel',VIEW==='gantt');
+  render();
+}
+function rGantt(){
+  const g=document.getElementById('gantt');if(!g) return;
+  g.innerHTML='';
+  const hd=document.createElement('div');hd.className='g-hd';
+  hd.innerHTML='<div class="g-cor"></div>'+DAYS.map((d,i)=>{const dt=addD(S.ws,i);return `<div class="g-dh${isToday(dt)?' today':''}">${d} ${dt.getDate()}</div>`;}).join('');
+  g.appendChild(hd);
+  const body=document.createElement('div');body.id='gbody';body.style.cssText='position:relative;flex:1';
+  const span=7*(HE-HS)*60;
+  const list=S.events.filter(ev=>catOn(ev.cat)&&showDays(ev).some(di=>di>=0&&di<7))
+    .slice().sort((a,b)=>(Math.min(...showDays(a).filter(d=>d>=0&&d<7))-Math.min(...showDays(b).filter(d=>d>=0&&d<7)))||(a.startMin-b.startMin));
+  if(!list.length){
+    body.innerHTML=`<div class="emsg"><div class="ei">📊</div><p>${t('No events this week.')}</p></div>`;
+    g.appendChild(body);return;
+  }
+  list.forEach(ev=>{
+    const row=document.createElement('div');row.className='g-row';
+    const lbl=document.createElement('div');lbl.className='g-lbl';lbl.textContent=ev.name;lbl.title=ev.name;
+    const trk=document.createElement('div');trk.className='g-track';
+    trk.innerHTML='<div class="g-grid">'+'<div></div>'.repeat(7)+'</div>';
+    showDays(ev).forEach(di=>{
+      if(di<0||di>6) return;
+      const s0=startOf(ev,di);
+      const st=Math.max(s0,HS*60),en=Math.min(s0+ev.dur,HE*60);
+      if(en<=st) return;
+      const bar=document.createElement('div');
+      bar.className='g-bar';bar.dataset.gbar=ev.id;
+      bar.style.cssText=`left:${((di*(HE-HS)*60)+(st-HS*60))/span*100}%;width:${Math.max((en-st)/span*100,.6)}%;background:${CC(ev.cat)}`;
+      bar.innerHTML=`<span>${ft(st).replace(':00','')}–${ft(en).replace(':00','')} ${ev.name}</span>`;
+      bar.addEventListener('dblclick',e=>{e.stopPropagation();closeMenu();openEditEv(ev.id);});
+      bar.addEventListener('contextmenu',e=>{e.preventDefault();showMenu(e,ev.id);});
+      trk.appendChild(bar);
+    });
+    row.appendChild(lbl);row.appendChild(trk);body.appendChild(row);
+  });
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.id='gdepsvg';body.appendChild(svg);
+  g.appendChild(body);
+  requestAnimationFrame(drawDeps);
+}
+function drawDeps(){
+  const body=document.getElementById('gbody'),svg=document.getElementById('gdepsvg');
+  if(!body||!svg) return;
+  svg.setAttribute('width',body.scrollWidth);svg.setAttribute('height',body.scrollHeight);
+  svg.innerHTML='';
+  const br=body.getBoundingClientRect();
+  const NS='http://www.w3.org/2000/svg';
+  S.events.forEach(ev=>{
+    (ev.deps||[]).forEach(did=>{
+      const p=S.events.find(x=>x.id===did);if(!p) return;
+      const pe=body.querySelector(`[data-gbar="${did}"]`),se=body.querySelector(`[data-gbar="${ev.id}"]`);
+      if(!pe||!se) return;
+      const a=pe.getBoundingClientRect(),b=se.getBoundingClientRect();
+      const x1=a.right-br.left,y1=a.top+a.height/2-br.top;
+      const x2=b.left-br.left,y2=b.top+b.height/2-br.top;
+      if(x2<=x1+2) return;
+      const mx=(x1+x2)/2;
+      const path=document.createElementNS(NS,'path');
+      path.setAttribute('d',`M ${x1} ${y1} H ${mx} V ${y2} H ${x2-5}`);
+      path.setAttribute('class','g-dep');
+      svg.appendChild(path);
+      const ah=document.createElementNS(NS,'polygon');
+      ah.setAttribute('points',`${x2-6},${y2-4} ${x2-6},${y2+4} ${x2},${y2}`);
+      ah.setAttribute('class','g-dep');
+      svg.appendChild(ah);
+    });
+  });
+}
+function depCreatesCycle(fromId,toId){
+  const seen=new Set();const stack=[toId];
+  while(stack.length){
+    const cur=stack.pop();
+    if(cur===fromId) return true;
+    if(seen.has(cur)) continue;
+    seen.add(cur);
+    const e=S.events.find(x=>x.id===cur);
+    if(e&&e.deps) stack.push(...e.deps);
+  }
+  return false;
+}
+let _depDraft=[];
+function rDepUI(){
+  const sel=document.getElementById('evDepSel');if(!sel) return;
+  sel.innerHTML='<option value="">—</option>'+S.events.filter(e=>e.id!==_evEditId&&!_depDraft.includes(e.id))
+    .map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  const list=document.getElementById('evDepList');
+  list.innerHTML='';
+  _depDraft.forEach(did=>{
+    const e=S.events.find(x=>x.id===did);if(!e) return;
+    const chip=document.createElement('div');
+    chip.style.cssText='display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--inp);border:1px solid var(--cln);border-radius:7px;font-size:12px;color:var(--ctx)';
+    chip.innerHTML=`<span style="width:8px;height:8px;border-radius:50%;background:${CC(e.cat)};flex-shrink:0"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.name}</span>`;
+    const x=document.createElement('button');
+    x.textContent='✕';x.style.cssText='background:none;border:none;color:var(--pm);cursor:pointer;font-size:12px';
+    x.onclick=()=>{_depDraft=_depDraft.filter(d=>d!==did);rDepUI();};
+    chip.appendChild(x);
+    list.appendChild(chip);
+  });
+}
+function addDep(){
+  const sel=document.getElementById('evDepSel');
+  const id=parseInt(sel.value);
+  if(!id) return;
+  if(id===_evEditId||_depDraft.includes(id)) return;
+  if(depCreatesCycle(_evEditId,id)){toast('Circular dependency','err');return;}
+  _depDraft.push(id);
+  rDepUI();
 }
 
 function rEvents(){
@@ -1821,7 +1974,7 @@ document.addEventListener('mouseup',e=>{
         } else {
           // Delete
           if(ev.recurring) askDel(ev.id);
-          else{snap();S.events=S.events.filter(x=>x.id!==ev.id);rEvents();rOutline();rHead();rWLabel();toast('Event removed','warn');}
+          else{snap();S.events.forEach(x=>{if(x.deps) x.deps=x.deps.filter(d=>d!==ev.id);});S.events=S.events.filter(x=>x.id!==ev.id);rEvents();rOutline();rHead();rWLabel();toast('Event removed','warn');}
         }
       }
     } else if(onCal(cx,cy)){
@@ -1992,6 +2145,7 @@ function openAdd(){
   selRec='';document.querySelectorAll('.rec-tog button').forEach(b=>b.classList.toggle('sel',b.dataset.v===''));
   document.getElementById('dowFg').style.display='none';
   document.getElementById('evTimeFg').style.display='none';
+  document.getElementById('evDepsFg').style.display='none';
   document.getElementById('durLabel').textContent='Duration';
   rDowRow([]);
   _evEditId=null;
@@ -2010,6 +2164,7 @@ function openEditTask(tid){
   document.getElementById('dowFg').style.display=(selRec==='weekly'||selRec==='biweekly')?'block':'none';
   rDowRow(t.recDays||[]);
   document.getElementById('evTimeFg').style.display='none';
+  document.getElementById('evDepsFg').style.display='none';
   document.getElementById('durLabel').textContent='Duration';
   _evEditId=null;
   openM('modTask');
@@ -2035,6 +2190,9 @@ function openEditEv(eid){
   const em=sm+ev.dur;
   document.getElementById('evEndH').value=Math.floor(em/60);
   document.getElementById('evEndM').value=em%60;
+  _depDraft=[...(ev.deps||[])];
+  document.getElementById('evDepsFg').style.display='block';
+  rDepUI();
   _evEditId=eid;
   updateEvTimeSummary();
   openM('modTask');
@@ -2051,7 +2209,7 @@ function saveForm(){
   if(eid.startsWith('ev:')){
     const ev=S.events.find(x=>x.id===parseInt(eid.slice(3)));
     if(ev){
-      ev.name=name;ev.dur=dur;ev.cat=selCat;ev.notes=notes;ev.recurring=selRec;ev.recDays=recDays;
+      ev.name=name;ev.dur=dur;ev.cat=selCat;ev.notes=notes;ev.recurring=selRec;ev.recDays=recDays;ev.deps=_depDraft.slice();
       // Apply start time if the time section was shown
       if(document.getElementById('evTimeFg').style.display!=='none'){
         const sh=parseInt(document.getElementById('evStartH').value)||0;
@@ -2185,7 +2343,7 @@ function askDel(eid){
       `"${ev.name}" repeats ${ev.recurring==='biweekly'?'every 2 weeks':'every week'}. What would you like to remove?`;
     openM('modDelRec');
   } else {
-    snap();S.events=S.events.filter(x=>x.id!==eid);rEvents();rOutline();rHead();rWLabel();toast('Event removed','warn');
+    snap();S.events.forEach(x=>{if(x.deps) x.deps=x.deps.filter(d=>d!==eid);});S.events=S.events.filter(x=>x.id!==eid);rEvents();rOutline();rHead();rWLabel();toast('Event removed','warn');
   }
 }
 function delRecThis(){
@@ -2553,7 +2711,7 @@ function doExportPDF(){
 <title>${title}</title>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Inter:wght@400;500;600&family=Nunito:wght@400;600;700&family=Space+Grotesk:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@500;600&family=Montserrat+Alternates:wght@400;500;600&family=Lato:wght@400;700&family=Italiana&family=Ojuju:wght@400;600&family=Poppins:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--font-app:${FONTS.app};--font-block:${FONTS.block};--block-fs:${FONTS.blockFs}px}
+:root{--font-app:${FONTS.app};--font-block:${FONTS.block};--font-cal:${FONTS.cal||"'Instrument Serif',serif"};--block-fs:${FONTS.blockFs}px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font-app);background:#fff;color:#1c1b17;padding:16px}
 h1{font-family:'Instrument Serif',serif;font-size:22px;margin-bottom:4px;color:#1c1b17}
@@ -2561,15 +2719,15 @@ h1{font-family:'Instrument Serif',serif;font-size:22px;margin-bottom:4px;color:#
 #calh{display:flex;background:#f8f6f1;border-bottom:1px solid #d4d0c8;border-top:1px solid #d4d0c8}
 .tgut{width:52px;flex-shrink:0}
 .dh{flex:1;padding:8px 6px 6px;text-align:center;border-left:1px solid #d4d0c8}
-.dh-n{font-family:'JetBrains Mono',monospace;font-size:9px;color:#9a9890;text-transform:uppercase;letter-spacing:1px}
-.dh-d{font-family:'Instrument Serif',serif;font-size:18px;color:#3a3930;margin-top:1px}
+.dh-n{font-family:var(--font-cal);font-size:9px;color:#9a9890;text-transform:uppercase;letter-spacing:1px}
+.dh-d{font-family:var(--font-cal);font-size:18px;color:#3a3930;margin-top:1px}
 .dh-bar{height:3px;border-radius:2px;margin:4px 4px 0;overflow:hidden;background:#d4d0c8}
 .dh-bar-seg{height:100%}
 .dh.today .dh-n,.dh.today .dh-d{color:#e05a2b}
 #calgrid{display:flex}
 #tlabs{width:52px;flex-shrink:0}
 .tl{height:80px;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 8px 0 0}
-.tl span{font-family:'JetBrains Mono',monospace;font-size:9px;color:#9a9890;letter-spacing:.3px}
+.tl span{font-family:var(--font-cal);font-size:9px;color:#9a9890;letter-spacing:.3px}
 #dcols{flex:1;display:flex}
 .dcol{flex:1;border-left:1px solid #d4d0c8;position:relative;min-width:0}
 .hrow{height:80px;border-bottom:1px solid #d4d0c8}
@@ -2692,7 +2850,7 @@ const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'],MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const I18N_FR={
 // toolbar & tabs
-'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
 // modal subtitles
@@ -2731,7 +2889,7 @@ const I18N_FR={
 
 const I18N_ES={
 // toolbar & tabs
-'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Añadir una lista de tareas','Calendar Hours':'Horas visibles','Clear All Tasks':'Borrar todas las tareas','Cut Task':'Cortar una tarea','Daily Target Hours':'Objetivo de horas diario','Display Settings':'Preferencias de visualización','Export ICS':'Exportar a ICS','Export PDF':'Exportar a PDF','Keyboard Shortcuts':'Atajos de teclado','Load Schedule':'Cargar un horario','Remove Event':'Eliminar el evento','Save Schedule':'Guardar el horario','Start Over':'Empezar de nuevo','Welcome to Kairos':'Bienvenido a Kairos',
 // modal subtitles
@@ -2800,6 +2958,7 @@ function openSettings(){
   document.getElementById('setWe').value=showWeekend?'1':'0';
   document.getElementById('setFontApp').innerHTML=FONT_OPTIONS.map(f=>`<option value="${f.k}" ${f.v===FONTS.app?'selected':''}>${f.label}</option>`).join('');
   document.getElementById('setFontBlock').innerHTML=FONT_OPTIONS.map(f=>`<option value="${f.k}" ${f.v===FONTS.block?'selected':''}>${f.label}</option>`).join('');
+  document.getElementById('setFontCal').innerHTML=FONT_OPTIONS.map(f=>`<option value="${f.k}" ${f.v===(FONTS.cal||"'Instrument Serif',serif")?'selected':''}>${f.label}</option>`).join('');
   document.getElementById('setFontFs').innerHTML=[9,10,11,12,13,14,16].map(n=>`<option value="${n}" ${n===FONTS.blockFs?'selected':''}>${n}px</option>`).join('');
   openM('modSet');
 }
@@ -2817,6 +2976,8 @@ function applySettings(){
   const fb=FONT_OPTIONS.find(f=>f.k===document.getElementById('setFontBlock').value);
   if(fa) FONTS.app=fa.v;
   if(fb) FONTS.block=fb.v;
+  const fc=FONT_OPTIONS.find(f=>f.k===document.getElementById('setFontCal').value);
+  if(fc) FONTS.cal=fc.v;
   FONTS.blockFs=parseInt(document.getElementById('setFontFs').value)||11;
   applyFonts();applyWeekend();
   persistNow();
@@ -2832,6 +2993,7 @@ if(!_embedded){
   try{_restored=restoreLocal();}catch(e){console.warn('Autosave restore failed',e);}
 }
 applyTheme();
+setView(localStorage.getItem('kairos_view')||'week');
 rCatSw('Work');
 document.querySelector('.rec-tog button[data-v=""]').classList.add('sel');
 applyLang();
