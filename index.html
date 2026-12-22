@@ -2866,7 +2866,11 @@ document.getElementById('loadFile').addEventListener('change',e=>{
   if(f) loadFromFile(f);
   e.target.value='';
 });
-document.getElementById('pdfBtn').onclick=()=>openM('modPDF');
+document.getElementById('pdfBtn').onclick=()=>{
+  const pv=document.getElementById('pdfView');
+  pv.value=(VIEW==='gantt')?'gantt':'week';
+  openM('modPDF');
+};
 document.getElementById('mailBtn').onclick=shareEmail;
 
 function pdfStatsHtml(){
