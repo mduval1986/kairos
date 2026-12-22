@@ -983,6 +983,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
       <select class="fi" id="setLang" style="cursor:pointer">
         <option value="en">English</option>
         <option value="fr">Français</option>
+        <option value="es">Español</option>
       </select>
     </div>
     <div class="fg" style="flex:1">
@@ -1001,6 +1002,13 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
       <select class="fi" id="setWe" style="cursor:pointer">
         <option value="1">Show Saturday & Sunday (7 days)</option>
         <option value="0">Hide weekend (Mon–Fri)</option>
+      </select>
+    </div>
+    <div class="fg" style="flex:1">
+      <label class="fl">Event overlap</label>
+      <select class="fi" id="setOv" style="cursor:pointer">
+        <option value="0">Prevent (default)</option>
+        <option value="1">Allow — shown side by side</option>
       </select>
     </div>
   </div>
@@ -2672,9 +2680,9 @@ setInterval(()=>{
 let LANG=localStorage.getItem('kairos_lang')||'en';
 let THEME=localStorage.getItem('kairos_theme')||'dark';
 function applyTheme(){document.documentElement.dataset.theme=THEME;}
-const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
-const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
-const I18N={
+const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],DAYS_ES=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'],MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const I18N_FR={
 // toolbar & tabs
 '↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
 // h2 titles
@@ -2711,24 +2719,66 @@ const I18N={
 'End must be after start':'La fin doit être après le début','End date must be after start date':'La date de fin doit être après la date de début','Invalid date range':'Plage de dates invalide','Need at least 2 hours':'Il faut au moins 2 heures',
 'Nothing to parse':'Rien à analyser','Nothing valid to add':'Rien de valide à ajouter','No room to duplicate — calendar is full on that day':'Pas de place pour dupliquer — journée pleine',
 'Pop-up blocked — allow pop-ups and try again':'Pop-up bloquée — autorisez les pop-ups et réessayez','Reassign or delete all events/tasks in this category first':'Réaffectez ou supprimez d’abord les événements/tâches de cette catégorie',
-'AI prompt copied — paste it into Claude or any AI assistant':'Prompt IA copié — collez-le dans Claude ou tout autre assistant','Schedule copied — paste into Claude for analysis':'Planning copié — collez-le dans Claude pour analyse','Calendar exported — open the .ics file to import':'Calendrier exporté — ouvrez le fichier .ics pour l’importer',
+'AI prompt copied — paste it into Claude or any AI assistant':'Prompt IA copié — collez-le dans Claude ou tout autre assistant','Schedule copied — paste into Claude for analysis':'Planning copié — collez-le dans Claude pour analyse','Calendar exported — open the .ics file to import':'Calendrier exporté — ouvrez le fichier .ics pour l’importer',};
+
+const I18N_ES={
+// toolbar & tabs
+'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
+// h2 titles
+'Add a List of Tasks':'Añadir una lista de tareas','Calendar Hours':'Horas visibles','Clear All Tasks':'Borrar todas las tareas','Cut Task':'Cortar una tarea','Daily Target Hours':'Objetivo de horas diario','Display Settings':'Preferencias de visualización','Export ICS':'Exportar a ICS','Export PDF':'Exportar a PDF','Keyboard Shortcuts':'Atajos de teclado','Load Schedule':'Cargar un horario','Remove Event':'Eliminar el evento','Save Schedule':'Guardar el horario','Start Over':'Empezar de nuevo','Welcome to Kairos':'Bienvenido a Kairos',
+// modal subtitles
+'Choose the page orientation and what to include.':'Elige la orientación de la página y qué incluir.',
+'Copy this code. Paste it into Load to restore your schedule on any device.':'Copia este código. Pégalo en Abrir para restaurar tu horario en cualquier dispositivo.',
+'Paste your saved code below. This replaces the current schedule.':'Pega tu código guardado abajo. Esto reemplaza el horario actual.',
+'…or open a downloaded schedule file:':'…o abre un archivo de horario descargado:',
+'Set the date range. Recurring events expand into individual occurrences.':'Define el rango de fechas. Los eventos recurrentes se expanden en ocurrencias individuales.',
+'Set which hours are visible on the calendar grid.':'Define qué horas son visibles en la cuadrícula del calendario.',
+'Split into equal parts to schedule separately. Parts inherit the recurring schedule.':'Divide en partes iguales para programar por separado. Las partes heredan la repetición.',
+'This controls the fill bar below each day’s date in the calendar header.':'Controla la barra de progreso debajo de cada fecha en el encabezado del calendario.',
+'This will clear all tasks and events. Your current schedule will be lost unless you saved it first.':'Esto borrará todas las tareas y eventos. El horario actual se perderá si no lo has guardado antes.',
+'This will remove all tasks from the task list. Events already placed on the calendar will stay. This action can be undone with Ctrl+Z.':'Esto quitará todas las tareas de la lista. Los eventos ya colocados en el calendario se quedan. Esta acción se puede deshacer con Ctrl+Z.',
+'Weekend visibility and typography. Saved with your schedule.':'Visibilidad del fin de semana y tipografía. Se guarda con tu horario.',
+// form labels
+'App font':'Fuente de la app','Block size':'Tamaño de los bloques','Calendar name':'Nombre del calendario','Category':'Categoría','Color — presets':'Color — preajustes','End date':'Fecha de fin','End hour':'Hora de fin','End time':'Hora de fin','Event block font':'Fuente de los bloques','Name':'Nombre','Notes':'Notas','On which days':'Qué días','Or custom hex':'O código hex personalizado','Page orientation':'Orientación de la página','Parts':'Partes','Quick range':'Rango rápido','Repeats':'Repetición','Start date (W1 begins)':'Fecha de inicio (empieza S1)','Start hour':'Hora de inicio','Start time':'Hora de inicio','Time & Duration':'Hora y duración','Weekend':'Fin de semana','Your tasks':'Tus tareas',
+// buttons
+'Add tasks':'Añadir tareas','Add to calendar':'Añadir al calendario','Apply':'Aplicar','Cancel':'Cancelar','Close':'Cerrar','Cut':'Cortar','Generate':'Generar','Load':'Abrir','Save':'Guardar','Copy to clipboard':'Copiar al portapapeles','⎘ Copy prompt to clipboard':'⎘ Copiar el prompt','⎘ Copy readable schedule':'⎘ Copiar el horario legible','Download .ics':'Descargar .ics','↻ Refresh':'↻ Actualizar','Start fresh':'Empezar de cero','Got it — let me schedule!':'¡Entendido — a programar!',
+// options
+'Show Saturday & Sunday (7 days)':'Mostrar sábado y domingo (7 días)','Hide weekend (Mon–Fri)':'Ocultar el fin de semana (lun–vie)','Landscape':'Horizontal','4 weeks':'4 semanas','2 months':'2 meses','3 months':'3 meses','6 months':'6 meses','1 year':'1 año',
+// context menu
+' Edit':' Editar',' Duplicate':' Duplicar',' Remove':' Eliminar',' Unlock':' Desbloquear',' Lock':' Bloquear',' Mark undone':' Marcar sin hacer',' Mark done':' Marcar hecho',
+// stats & panels
+'SCHEDULED THIS WEEK':'PROGRAMADO ESTA SEMANA','OF':'DE','WEEKLY GOAL':'OBJETIVO SEMANAL','BY CATEGORY':'POR CATEGORÍA','BY DAY':'POR DÍA','Daily target:':'Objetivo diario:','Calendar hours:':'Horas visibles:','Return tasks to original position':'Devolver las tareas a su posición original','When dragging events back to the task panel':'Al arrastrar eventos de vuelta a la lista','No tasks yet.':'Todavía no hay tareas.','Hit <kbd>N</kbd> or the button below.':'Pulsa <kbd>N</kbd> o el botón de abajo.','No events this week.':'No hay eventos esta semana.','Include statistics (hours by category & day)':'Incluir estadísticas (horas por categoría y día)','scheduled':'programado','of':'de','weekly goal':'objetivo semanal',
+// toasts
+'Schedule loaded':'Horario cargado','Schedule loaded from file':'Horario cargado desde el archivo','Schedule file downloaded':'Archivo de horario descargado','Schedule restored from this browser':'Horario restaurado desde este navegador','App file downloaded — double-click it to open with this schedule':'Archivo-app descargado — haz doble clic para abrir Kairos con este horario',
+'Invalid code — check and try again':'Código no válido — compruébalo e inténtalo de nuevo','Invalid file — expected a Kairos .json export':'Archivo no válido — se esperaba un export .json de Kairos','Settings saved':'Preferencias guardadas',
+'Browser reminders on — 10 min before each event':'Recordatorios del navegador activados — 10 min antes de cada evento','Browser reminders off':'Recordatorios del navegador desactivados','Notifications blocked by the browser':'Notificaciones bloqueadas por el navegador','Notifications not supported in this browser':'Notificaciones no compatibles con este navegador',
+'Fresh schedule started':'Nuevo horario empezado','Undone':'Deshecho','Redone':'Rehecho','Nothing to undo':'Nada que deshacer','Nothing to redo':'Nada que rehacer',
+'Conflict with another event':'Conflicto con otro evento','Conflict — another event is already there':'Conflicto — ya hay otro evento ahí','Event removed':'Evento eliminado','Task deleted':'Tarea eliminada','All tasks cleared':'Todas las tareas borradas','All occurrences removed':'Todas las ocurrencias eliminadas','Occurrence removed':'Ocurrencia eliminada',
+'Category deleted':'Categoría eliminada','Category already exists':'La categoría ya existe','Category needs a name':'La categoría necesita un nombre',
+'End must be after start':'El fin debe ser posterior al inicio','End date must be after start date':'La fecha de fin debe ser posterior a la de inicio','Invalid date range':'Rango de fechas no válido','Need at least 2 hours':'Se necesitan al menos 2 horas',
+'Nothing to parse':'Nada que analizar','Nothing valid to add':'Nada válido que añadir','No room to duplicate — calendar is full on that day':'Sin sitio para duplicar — el día está lleno',
+'Pop-up blocked — allow pop-ups and try again':'Ventana emergente bloqueada — permite las ventanas emergentes e inténtalo de nuevo','Reassign or delete all events/tasks in this category first':'Reasigna o elimina primero todos los eventos/tareas de esta categoría',
+'AI prompt copied — paste it into Claude or any AI assistant':'Prompt de IA copiado — pégalo en Claude o cualquier asistente de IA','Schedule copied — paste into Claude for analysis':'Horario copiado — pégalo en Claude para analizarlo','Calendar exported — open the .ics file to import':'Calendario exportado — abre el archivo .ics para importarlo',
 };
-function t(s){return LANG==='fr'?(I18N[s]||s):s;}
+const I18N={fr:I18N_FR,es:I18N_ES};
+function t(s){const d=I18N[LANG];return d?(d[s]||s):s;}
 function applyLang(){
   document.documentElement.lang=LANG;
-  DAYS.splice(0,7,...(LANG==='fr'?DAYS_FR:DAYS_EN));
-  MON.splice(0,12,...(LANG==='fr'?MON_FR:MON_EN));
+  DAYS.splice(0,7,...({fr:DAYS_FR,en:DAYS_EN,es:DAYS_ES}[LANG]||DAYS_EN));
+  MON.splice(0,12,...({fr:MON_FR,en:MON_EN,es:MON_ES}[LANG]||MON_EN));
   document.querySelectorAll('h2,.modal-sub,.fl,.btn,.xbtn,.ptab,.todaybtn,option,.emsg p,.mi-tx,.wtog button,.stats-sec-h').forEach(el=>{
     if(el.children.length) return;
     if(el.dataset.en==null) el.dataset.en=el.textContent;
-    el.textContent=LANG==='fr'?(I18N[el.dataset.en.trim()]||el.dataset.en):el.dataset.en;
+    const d=I18N[LANG];
+    el.textContent=(d&&d[el.dataset.en.trim()])||el.dataset.en;
   });
   const pl=document.getElementById('pdfStats');
   if(pl&&pl.parentElement){
     pl.parentElement.childNodes.forEach(n=>{
       if(n.nodeType===3&&n.textContent.trim()){
         if(n._en==null) n._en=n.textContent;
-        n.textContent=LANG==='fr'?(I18N[n._en.trim()]||n._en):n._en;
+        const d=I18N[LANG];
+        n.textContent=(d&&d[n._en.trim()])||n._en;
       }
     });
   }
@@ -2746,7 +2796,8 @@ function openSettings(){
   openM('modSet');
 }
 function applySettings(){
-  LANG=document.getElementById('setLang').value==='fr'?'fr':'en';
+  LANG=document.getElementById('setLang').value;
+  if(!I18N[LANG]) LANG='en';
   localStorage.setItem('kairos_lang',LANG);
   ALLOW_OVERLAP=document.getElementById('setOv').value==='1';
   THEME=document.getElementById('setTheme').value||'dark';
