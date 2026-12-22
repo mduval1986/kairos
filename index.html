@@ -97,6 +97,15 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 #main{flex:1;display:flex;overflow:hidden}
 #gantt{flex:1;display:none;flex-direction:column;overflow:auto;background:var(--cal);min-width:0}
 #gantt.on{display:flex}
+.gfab{position:fixed;right:26px;bottom:26px;z-index:900;background:var(--acc);color:#0a0a09;border:none;border-radius:24px;padding:12px 20px;font-family:var(--font-app);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.gfab:hover{filter:brightness(1.1)}
+#subpop{position:fixed;display:none;z-index:2000;background:var(--pop);border:1px solid var(--cln);border-radius:10px;padding:10px;box-shadow:var(--sh2);width:220px;max-height:300px;overflow:auto}
+.sp-h{font-family:var(--font-app);font-size:11px;font-weight:700;color:var(--wht);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-row{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ctx);padding:3px 0}
+.sp-nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-x{background:none;border:none;color:var(--pm);cursor:pointer;font-size:10px;padding:0}
+.sp-inp{width:100%;margin-top:6px;background:var(--inp);border:1px solid var(--cln);border-radius:6px;color:var(--ctx);font-size:11px;padding:5px 8px;outline:none}
+.eb-subs{pointer-events:auto;cursor:pointer;background:rgba(255,255,255,.16);border-radius:4px;padding:0 4px}
 .g-hd{display:flex;position:sticky;top:0;background:var(--cal);z-index:2;border-bottom:1px solid var(--cln);min-width:660px}
 .g-cor{width:140px;flex-shrink:0}
 .g-hcat{width:112px;flex-shrink:0;font-family:var(--font-cal);font-size:10px;color:var(--ctm);text-transform:uppercase;letter-spacing:1px;border-left:1px solid var(--cln);display:flex;align-items:center;justify-content:center}
@@ -424,7 +433,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body.printing #calb{overflow:visible!important;height:auto!important}
-  #tb,#taskp,#vdiv,#ghost,#evmenu,#trz,#toasts,.ov,#gantt{display:none!important}
+  #tb,#taskp,#vdiv,#ghost,#evmenu,#trz,#toasts,.ov,#gantt,#gFab,#subpop{display:none!important}
   html,body{height:auto!important;overflow:visible!important;background:#fff!important}
   #main{height:auto!important;overflow:visible!important}
   #calp{flex:1!important;width:100%!important;background:#fff!important;overflow:visible!important}
@@ -1093,6 +1102,8 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
 </div>
 
   <div id="gantt"></div>
+  <button class="gfab" id="gFab" style="display:none" onclick="openAddGantt()">＋ New task</button>
+  <div id="subpop"></div>
 
 <!-- SAVE MODAL -->
 <div class="ov" id="modSet">
@@ -1197,6 +1208,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
   <p class="modal-sub">Copy this code. Paste it into Load to restore your schedule on any device.</p>
   <div class="code-out" id="codeOut"></div>
   <div class="fact">
+    <button class="btn btn-s" onclick="downloadMarkdown()">⬇ Markdown</button>
     <button class="btn btn-s" onclick="closeM('modSave')">Close</button>
     <button class="btn btn-a" id="copyBtn" onclick="copyCode()">Copy to clipboard</button>
   </div>
@@ -1210,7 +1222,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
   <p class="modal-sub">Paste your saved code below. This replaces the current schedule.</p>
   <textarea class="fi" id="loadIn" rows="5" placeholder="Paste code here…"></textarea>
   <p class="modal-sub" style="margin-top:12px">…or open a downloaded schedule file:</p>
-  <input type="file" id="loadFile" accept=".json,application/json" style="font-size:12px;color:var(--pm)">
+  <input type="file" id="loadFile" accept=".json,.md,.markdown,.txt,application/json,text/markdown,text/plain" style="font-size:12px;color:var(--pm)">
   <div class="fact">
     <button class="btn btn-s" onclick="closeM('modLoad')">Cancel</button>
     <button class="btn btn-a" onclick="doLoad()">Load</button>
@@ -1470,6 +1482,7 @@ function setView(v){
   document.getElementById('gspanSel').style.display=VIEW==='gantt'?'block':'none';
   document.getElementById('gspanSel').value=String(GSPAN);
   document.getElementById('gAddBtn').style.display=VIEW==='gantt'?'inline-block':'none';
+  document.getElementById('gFab').style.display=VIEW==='gantt'?'block':'none';
   render();
 }
 function gRenameInline(ev,nm){
@@ -1746,6 +1759,40 @@ function addSub(){
   const v=inp.value.trim();if(!v) return;
   _subDraft.push({n:v,d:false});inp.value='';rSubs();inp.focus();
 }
+function subBadgeHtml(ev){
+  const tot=ev.subs?ev.subs.filter(x=>x.n).length:0;
+  if(!tot) return '';
+  const dn=ev.subs.filter(x=>x.n&&x.d).length;
+  return '<span class="eb-subs">\u2611'+dn+'/'+tot+'</span>';
+}
+let subPopEid=null;
+function openSubPop(e,eid){
+  subPopEid=eid;
+  const ev=S.events.find(x=>x.id===eid);if(!ev) return;
+  const p=document.getElementById('subpop');
+  p.innerHTML='';
+  const h=document.createElement('div');h.className='sp-h';h.textContent=ev.name;p.appendChild(h);
+  (ev.subs||[]).forEach((sub,si)=>{
+    const row=document.createElement('div');row.className='sp-row';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!sub.d;cb.style.cursor='pointer';
+    cb.onchange=()=>{sub.d=cb.checked;persistNow();rEvents();openSubPop(e,eid);};
+    const nm=document.createElement('span');nm.className='sp-nm';nm.textContent=sub.n;
+    if(sub.d)nm.style.cssText='text-decoration:line-through;opacity:.55';
+    const x=document.createElement('button');x.className='sp-x';x.textContent='\u2715';
+    x.onclick=()=>{ev.subs.splice(si,1);persistNow();rEvents();openSubPop(e,eid);};
+    row.appendChild(cb);row.appendChild(nm);row.appendChild(x);
+    p.appendChild(row);
+  });
+  const inp=document.createElement('input');inp.className='sp-inp';inp.placeholder=t('New subtask…');
+  inp.onkeydown=ev2=>{if(ev2.key==='Enter'){const v=inp.value.trim();if(v){(ev.subs=ev.subs||[]).push({n:v,d:false});persistNow();rEvents();openSubPop(e,eid);}}};
+  p.appendChild(inp);
+  p.style.display='block';
+  p.style.left=Math.max(8,Math.min(e.clientX,window.innerWidth-240))+'px';
+  p.style.top=Math.max(8,Math.min(e.clientY+14,window.innerHeight-200))+'px';
+  setTimeout(()=>inp.focus(),60);
+}
+function closeSubPop(){const p=document.getElementById('subpop');if(p)p.style.display='none';subPopEid=null;}
+document.addEventListener('click',e=>{if(!e.target.closest('#subpop')&&!e.target.closest('.eb-subs')) closeSubPop();});
 function subBadge(ev){
   const tot=ev.subs?ev.subs.filter(x=>x.n).length:0;
   if(!tot) return '';
@@ -1816,10 +1863,16 @@ function mkBlock(ev,di,lt=0,wd=100){
     <div class="eb-name">${ev.milestone?'◆ ':''}${ev.name}${ev.dayEnd!=null&&ev.dayEnd>ev.day?` → ${DAYS[ev.dayEnd]}`:''}</div>
     <div class="eb-time">${ft(sm)}–${ft(sm+ev.dur)}</div>
     ${noteHtml}
-    <div class="eb-ics">${subBadge(ev)} ${ev.done?'✓ ':''} ${ev.locked?'🔒':''} ${ev.recurring?'🔄':''}</div>
+    <div class="eb-ics">${subBadgeHtml(ev)} ${ev.done?'✓ ':''} ${ev.locked?'🔒':''} ${ev.recurring?'🔄':''}</div>
     <div class="eb-rsz"></div>`;
   b.addEventListener('dblclick',e=>{e.stopPropagation();closeMenu();openEditEv(ev.id);});
   b.addEventListener('contextmenu',e=>{e.preventDefault();showMenu(e,ev.id);});
+  const sbEl=b.querySelector('.eb-subs');
+  if(sbEl){
+    sbEl.addEventListener('mousedown',e=>e.stopPropagation());
+    sbEl.addEventListener('dblclick',e=>e.stopPropagation());
+    sbEl.addEventListener('click',e=>{e.stopPropagation();openSubPop(e,ev.id);});
+  }
   b.addEventListener('mousedown',e=>{
     if(e.target.classList.contains('eb-rsz')){startResize(e,ev.id,di,b);return;}
     if(e.button!==0) return;
@@ -2926,6 +2979,92 @@ document.getElementById('saveBtn').onclick=()=>{
   openM('modSave');
 };
 document.getElementById('dlBtn').onclick=downloadSave;
+
+function buildMarkdown(){
+  const title=document.getElementById('projName').value||'Schedule';
+  const L=['# Kairos \u2014 '+title,''];
+  for(let w=0;w<GSPAN;w++){
+    L.push('## Week '+(w+1));
+    for(let d=0;d<7;d++){
+      const dt=addD(S.ws,w*7+d);
+      const evs=S.events.filter(ev=>{
+        if(!catOn(ev.cat)) return false;
+        const r=ev.recurring||'';
+        if(r==='') return (ev.wk||0)===w&&(ev.day??0)===d;
+        const days=(ev.recDays&&ev.recDays.length)?ev.recDays:[ev.day??0];
+        if(!days.includes(d)) return false;
+        if(r==='weekly') return true;
+        if(r==='biweekly') return ((w+((ev.bwGroup||1)-1))%2)===0;
+        return false;
+      });
+      if(!evs.length) continue;
+      L.push('### '+DAYS[d]+' '+dt.getDate()+'/'+(dt.getMonth()+1));
+      evs.sort((a,b)=>startOf(a,d)-startOf(b,d));
+      evs.forEach(ev=>{
+        const s0=Math.max(startOf(ev,d),HS*60),en=Math.min(startOf(ev,d)+ev.dur,HE*60);
+        let ln='- '+(ev.done?'[x] ':'')+(ev.milestone?'\u25c6 ':'')+ft(s0)+'\u2013'+ft(en)+' \u2014 '+ev.name+' ['+ev.cat+']';
+        if(ev.dayEnd!=null&&ev.dayEnd>ev.day){const se0=startOf(ev,ev.day);ln+=' \u2192 until '+DAYS[ev.dayEnd]+' '+ft(se0+ev.dur);}
+        const tot=ev.subs?ev.subs.filter(x=>x.n).length:0;
+        if(tot){const dn=ev.subs.filter(x=>x.n&&x.d).length;ln+=' \u2611'+dn+'/'+tot;}
+        if(ev.notes) ln+=' \u2014 _'+ev.notes.split('\n')[0]+'_';
+        L.push(ln);
+        (ev.subs||[]).forEach(sub=>{if(sub.n)L.push('  - '+(sub.d?'[x] ':'[ ] ')+sub.n);});
+      });
+      L.push('');
+    }
+  }
+  return L.join('\n');
+}
+function downloadMarkdown(){
+  const blob=new Blob([buildMarkdown()],{type:'text/markdown'});
+  const a=document.createElement('a');
+  const proj=(document.getElementById('projName').value||'schedule').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'schedule';
+  const dt=new Date(),ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  a.href=URL.createObjectURL(blob);
+  a.download='kairos-'+proj+'-'+ds+'.md';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast('Markdown file downloaded','ok');
+}
+function importMarkdown(txt){
+  const lines=txt.split(/\r?\n/);
+  const dayMap={monday:0,tuesday:1,wednesday:2,thursday:3,friday:4,saturday:5,sunday:6,lundi:0,mardi:1,mercredi:2,jeudi:3,vendredi:4,samedi:5,dimanche:6};
+  const hm=v=>{const q=v.split(':');return (parseInt(q[0])||0)*60+(parseInt(q[1])||0);};
+  const defCat=CATS.some(c=>c.id==='Other')?'Other':(CATS[0]?CATS[0].id:'Work');
+  let wk=0,day=0,lastEv=null,nE=0,nT=0,nS=0;
+  lines.forEach(raw=>{
+    const line=raw.replace(/\s+$/,'');
+    let m;
+    if((m=line.match(/^##\s+Week\s+(\d+)/i))){wk=Math.max(0,parseInt(m[1])-1);return;}
+    if((m=line.match(/^###\s+(.+)$/))){const key=m[1].trim().toLowerCase().split(/[\s,\d]/)[0];if(dayMap[key]!=null)day=dayMap[key];return;}
+    if((m=line.match(/^\s+-\s+\[([xX ])\]\s+(.+)$/))){if(lastEv){(lastEv.subs=lastEv.subs||[]).push({n:m[2].trim(),d:m[1].toLowerCase()==='x'});nS++;}return;}
+    if((m=line.match(/^\s*-\s+(.*)$/))){
+      let body=m[1].trim(),done=false,mile=false;
+      if(/^\[x\]\s*/i.test(body)){done=true;body=body.replace(/^\[x\]\s*/i,'');}
+      if(/^\u25c6\s*/.test(body)){mile=true;body=body.replace(/^\u25c6\s*/,'');}
+      let st=null,en=null;
+      const tm=body.match(/^(\d{1,2}:\d{2})\s*[\u2013\u2014-]\s*(\d{1,2}:\d{2})\s*/);
+      if(tm){st=hm(tm[1]);en=hm(tm[2]);body=body.slice(tm[0].length);}
+      if((m=body.match(/^\u2014\s*(.*)$/))) body=m[1];
+      else if((m=body.match(/^\u2014\s*(.*)$/))) body=m[1];
+      let until=null;
+      if((m=body.match(/\s*\u2192\s*until\s+([A-Za-z]+)\s+(\d{1,2}:\d{2})\s*$/))){const k=m[1].toLowerCase();if(dayMap[k]!=null)until={d:dayMap[k],t:hm(m[2])};body=body.slice(0,m.index);}
+      body=body.replace(/\s*[\u2611]\s*\d+\/\d+\s*$/,'').replace(/\s*\u2014\s*_[^_]*_\s*$/,'').trim();
+      let cat=defCat;
+      if((m=body.match(/\s*\[([^\]]+)\]\s*$/))){const c=CATS.find(x=>x.id.toLowerCase()===m[1].toLowerCase());if(c)cat=c.id;body=body.slice(0,m.index);}
+      if(!body) return;
+      if(st!=null){
+        const ev={id:S.nid++,tid:null,name:body,dur:Math.max(15,en-st),cat,notes:'',startMin:Math.max(HS*60,st),day,wk,
+          dayEnd:(until&&until.d>day)?until.d:null,recurring:'',recDays:null,recPos:{},bwGroup:1,locked:false,done,milestone:mile,deps:[],subs:[]};
+        S.events.push(ev);lastEv=ev;nE++;
+      } else {
+        const tk={id:S.nid++,name:body,dur:60,cat,notes:'',rec:'',recDays:null,part:null,subs:[]};
+        S.tasks.push(tk);lastEv=tk;nT++;
+      }
+    }
+  });
+  return {nE,nT,nS};
+}
 document.getElementById('appBtn').onclick=downloadApp;
 function downloadSave(){
   const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'});
@@ -2997,9 +3136,16 @@ function loadFromFile(file){
   const r=new FileReader();
   r.onload=()=>{
     try{
-      applyLoaded(JSON.parse(r.result));
-      closeM('modLoad');render();toast('Schedule loaded from file','ok');
-    }catch{toast('Invalid file — expected a Kairos .json export','err');}
+      const txt=r.result;
+      if(txt.trim().startsWith('{')){
+        applyLoaded(JSON.parse(txt));
+        closeM('modLoad');render();toast('Schedule loaded from file','ok');
+      } else {
+        snap();
+        const res=importMarkdown(txt);
+        closeM('modLoad');render();toast('Markdown imported: '+res.nE+' events, '+res.nT+' tasks, '+res.nS+' subtasks','ok');
+      }
+    }catch{toast('Invalid file — expected a Kairos .json export or a Markdown file','err');}
   };
   r.readAsText(file);
 }
