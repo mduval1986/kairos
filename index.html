@@ -758,6 +758,19 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
         </div>
       </div>
       <div class="fg">
+        <label class="fl">End day</label>
+        <select class="fi" id="evDayEnd" style="cursor:pointer">
+          <option value="">Same day</option>
+          <option value="0">Monday</option>
+          <option value="1">Tuesday</option>
+          <option value="2">Wednesday</option>
+          <option value="3">Thursday</option>
+          <option value="4">Friday</option>
+          <option value="5">Saturday</option>
+          <option value="6">Sunday</option>
+        </select>
+      </div>
+      <div class="fg">
         <label class="fl">End time</label>
         <div style="display:flex;align-items:center;gap:6px">
           <input type="number" class="fi" id="evEndH" min="0" max="23" style="width:62px" oninput="syncEvTimeFromEnd()">
@@ -1095,6 +1108,13 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
   <h2>Export PDF</h2>
   <p class="modal-sub">Choose the page orientation and what to include.</p>
   <div class="frow" style="margin-bottom:10px">
+    <div class="fg" style="flex:1">
+      <label class="fl">View</label>
+      <select class="fi" id="pdfView" style="cursor:pointer">
+        <option value="week">Week calendar</option>
+        <option value="gantt">Gantt</option>
+      </select>
+    </div>
     <div class="fg" style="flex:1">
       <label class="fl">Page orientation</label>
       <select class="fi" id="pdfOrient" style="cursor:pointer">
@@ -1442,8 +1462,27 @@ function rGantt(){
     row.appendChild(msc);
     const trk=document.createElement('div');trk.className='g-track';
     trk.innerHTML='<div class="g-grid">'+'<div></div>'.repeat(7)+'</div>';
+    const de=(ev.dayEnd!=null&&ev.dayEnd>ev.day)?ev.dayEnd:null;
+    if(de!=null){
+      const s0=startOf(ev,ev.day);
+      const st=Math.max(s0,HS*60),en=Math.min(s0+ev.dur,HE*60);
+      const m1=(ev.day*(HE-HS)*60)+(st-HS*60),m2=(de*(HE-HS)*60)+(en-HS*60);
+      if(m2>m1){
+        const bar=document.createElement('div');
+        bar.className='g-bar';bar.dataset.gbar=ev.id;
+        bar.style.cssText=`left:${m1/span*100}%;width:${Math.max((m2-m1)/span*100,.6)}%;background:${CC(ev.cat)}`;
+        bar.innerHTML=`<span>${DAYS[ev.day]} ${ft(st)} → ${DAYS[de]} ${ft(en)} ${ev.name}</span>`;
+        const lnk=document.createElement('div');
+        lnk.className='g-lnk';lnk.textContent='↔';lnk.title=t('Drag to another task to link it');
+        lnk.addEventListener('mousedown',e=>{e.stopPropagation();e.preventDefault();linkDrag={src:ev.id};document.body.style.cursor='crosshair';});
+        bar.appendChild(lnk);
+        bar.addEventListener('dblclick',e=>{e.stopPropagation();closeMenu();openEditEv(ev.id);});
+        bar.addEventListener('contextmenu',e=>{e.preventDefault();showMenu(e,ev.id);});
+        trk.appendChild(bar);
+      }
+    }
     showDays(ev).forEach(di=>{
-      if(di<0||di>6) return;
+      if(di<0||di>6||de!=null) return;
       const s0=startOf(ev,di);
       const st=Math.max(s0,HS*60),en=Math.min(s0+ev.dur,HE*60);
       if(en<=st) return;
@@ -1609,7 +1648,7 @@ function mkBlock(ev,di,lt=0,wd=100){
   b.style.cssText=`top:${(sm-HS*60)*(HPX/60)}px;height:${Math.max(ev.dur*(HPX/60),22)}px;background:${CC(ev.cat)};left:calc(${lt}% + 2px);width:calc(${wd}% - 4px)`;
   const noteHtml=ev.notes?`<div class="eb-note">${ev.notes.split('\n')[0]}</div>`:'';
   b.innerHTML=`
-    <div class="eb-name">${ev.milestone?'◆ ':''}${ev.name}</div>
+    <div class="eb-name">${ev.milestone?'◆ ':''}${ev.name}${ev.dayEnd!=null&&ev.dayEnd>ev.day?` → ${DAYS[ev.dayEnd]}`:''}</div>
     <div class="eb-time">${ft(sm)}–${ft(sm+ev.dur)}</div>
     ${noteHtml}
     <div class="eb-ics">${ev.done?'✓ ':''} ${ev.locked?'🔒':''} ${ev.recurring?'🔄':''}</div>
@@ -2283,6 +2322,7 @@ function openEditEv(eid){
   const em=sm+ev.dur;
   document.getElementById('evEndH').value=Math.floor(em/60);
   document.getElementById('evEndM').value=em%60;
+  document.getElementById('evDayEnd').value=(ev.dayEnd!=null&&ev.dayEnd>ev.day)?String(ev.dayEnd):'';
   _depDraft=[...(ev.deps||[])];
   document.getElementById('evMileFg').style.display='block';
   document.getElementById('evMile').checked=!!ev.milestone;
@@ -2305,6 +2345,9 @@ function saveForm(){
     const ev=S.events.find(x=>x.id===parseInt(eid.slice(3)));
     if(ev){
       ev.name=name;ev.dur=dur;ev.cat=selCat;ev.notes=notes;ev.recurring=selRec;ev.recDays=recDays;ev.deps=_depDraft.slice();ev.milestone=document.getElementById('evMile').checked;
+      const de=document.getElementById('evDayEnd').value;
+      ev.dayEnd=de===''?null:parseInt(de);
+      if(ev.dayEnd!=null&&ev.dayEnd<=ev.day) ev.dayEnd=null;
       // Apply start time if the time section was shown
       if(document.getElementById('evTimeFg').style.display!=='none'){
         const sh=parseInt(document.getElementById('evStartH').value)||0;
@@ -2788,10 +2831,111 @@ function pdfStatsHtml(){
   return h;
 }
 
+function doExportGanttPDF(orient){
+  const title=document.getElementById('projName').value||'Schedule';
+  const wLabel=document.getElementById('wlabel').textContent;
+  const span=7*(HE-HS)*60;
+  const list=S.events.filter(ev=>catOn(ev.cat)&&showDays(ev).some(di=>di>=0&&di<7))
+    .slice().sort((a,b)=>(Math.min(...showDays(a).filter(d=>d>=0&&d<7))-Math.min(...showDays(b).filter(d=>d>=0&&d<7)))||(a.startMin-b.startMin));
+  let rows='';
+  list.forEach(ev=>{
+    const de=(ev.dayEnd!=null&&ev.dayEnd>ev.day)?ev.dayEnd:null;
+    const segs=[];
+    if(de!=null){
+      const s0=startOf(ev,ev.day);
+      const st=Math.max(s0,HS*60),en=Math.min(s0+ev.dur,HE*60);
+      const m1=(ev.day*(HE-HS)*60)+(st-HS*60),m2=(de*(HE-HS)*60)+(en-HS*60);
+      if(m2>m1) segs.push([m1,m2,`${DAYS[ev.day]} ${ft(st)} \u2192 ${DAYS[de]} ${ft(en)} ${ev.name}`]);
+    } else showDays(ev).forEach(di=>{
+      if(di<0||di>6) return;
+      const s0=startOf(ev,di);
+      const st=Math.max(s0,HS*60),en=Math.min(s0+ev.dur,HE*60);
+      if(en<=st) return;
+      const m1=(di*(HE-HS)*60)+(st-HS*60),m2=m1+(en-st);
+      segs.push([m1,m2,`${ft(st)}\u2013${ft(en)} ${ev.name}`]);
+    });
+    segs.forEach(([m1,m2,lbl])=>{
+      const ms=ev.milestone?' ms':'';
+      rows+=`<div class="g-row"><div class="g-lbl"><span class="g-dot" style="background:${CC(ev.cat)}"></span>${ev.milestone?'\u25c6 ':''}${ev.name} <i>(${ev.cat})</i></div><div class="g-track"><div class="g-grid">${'<div></div>'.repeat(7)}</div><div class="g-bar${ms}" data-gbar="${ev.id}" style="left:${m1/span*100}%;${ms?'margin-left:-8px;background:#F2A028;':`width:${Math.max((m2-m1)/span*100,.6)}%;background:${CC(ev.cat)};`}"><span>${lbl}</span></div></div></div>`;
+    });
+  });
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>${title} - Gantt</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#fff;color:#1c1b17;padding:16px}
+h1{font-size:22px;margin-bottom:2px}
+.sub{font-size:10px;color:#9a9890;margin-bottom:14px;letter-spacing:.3px}
+#gantt{border:1px solid #d4d0c8;border-radius:8px;overflow:hidden}
+.g-hd{display:flex;background:#f8f6f1;border-bottom:1px solid #d4d0c8}
+.g-cor{width:250px;flex-shrink:0}
+.g-dh{flex:1;text-align:center;padding:6px 0;font-size:10px;color:#5a5950;text-transform:uppercase;letter-spacing:1px;border-left:1px solid #d4d0c8}
+.g-row{display:flex;height:34px;border-bottom:1px solid #eceae3}
+.g-lbl{width:250px;flex-shrink:0;font-size:11px;padding:0 8px;display:flex;align-items:center;gap:6px;border-right:1px solid #d4d0c8;overflow:hidden;white-space:nowrap}
+.g-lbl i{color:#9a9890;font-size:9px;font-style:normal}
+.g-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.g-track{flex:1;position:relative}
+.g-grid{position:absolute;inset:0;display:flex;pointer-events:none}
+.g-grid>div{flex:1;border-left:1px solid #eceae3}
+.g-bar{position:absolute;top:7px;height:19px;border-radius:4px;overflow:hidden}
+.g-bar span{font-size:8px;color:#fff;padding:0 5px;line-height:19px;white-space:nowrap;display:block}
+.g-bar.ms{width:16px!important;height:16px;top:9px;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 0 2px #fff}
+.g-bar.ms span{display:none}
+#gdepsvg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+path.g-dep{fill:none;stroke:#5a5950;stroke-width:1.2}
+polygon.g-dep{fill:#5a5950;stroke:none}
+footer{margin-top:10px;font-size:8px;color:#aaa;text-align:right}
+@media print{body{padding:6px}@page{margin:10mm;size:A4 ${orient}}}
+</style></head><body>
+<h1>${title} - Gantt</h1>
+<div class="sub">${wLabel}</div>
+<div id="gantt">
+  <div class="g-hd"><div class="g-cor">${t('Category')} / ${t('Tasks')}</div>${DAYS.map((d,i)=>{const dt=addD(S.ws,i);return `<div class="g-dh">${d} ${dt.getDate()}</div>`;}).join('')}</div>
+  <div id="grows" style="position:relative">${rows}<svg id="gdepsvg"></svg></div>
+</div>
+<footer>Kairos - fork of Chronos by Aleksei Avgustin - 2026</footer>
+<script>
+function drawD(){
+  const body=document.getElementById('grows'),svg=document.getElementById('gdepsvg');
+  svg.setAttribute('width',body.scrollWidth);svg.setAttribute('height',body.scrollHeight);
+  const br=body.getBoundingClientRect();
+  const depsBy={};
+  window._evdeps.forEach(ev=>{(ev.deps||[]).forEach(did=>{(depsBy[did]=depsBy[did]||[]).push(ev.id);});});
+  const NS='http://www.w3.org/2000/svg';
+  Object.keys(depsBy).forEach(did=>{
+    const pe=body.querySelector('[data-gbar="'+did+'"]');
+    depsBy[did].forEach(sid=>{
+      const se=body.querySelector('[data-gbar="'+sid+'"]');
+      if(!pe||!se) return;
+      const a=pe.getBoundingClientRect(),b=se.getBoundingClientRect();
+      const x1=a.right-br.left,y1=a.top+a.height/2-br.top;
+      const x2=b.left-br.left,y2=b.top+b.height/2-br.top;
+      if(x2<=x1+2) return;
+      const mx=(x1+x2)/2;
+      const p=document.createElementNS(NS,'path');
+      p.setAttribute('d','M '+x1+' '+y1+' H '+mx+' V '+y2+' H '+(x2-5));
+      p.setAttribute('class','g-dep');svg.appendChild(p);
+      const ah=document.createElementNS(NS,'polygon');
+      ah.setAttribute('points',(x2-6)+','+(y2-4)+' '+(x2-6)+','+(y2+4)+' '+x2+','+y2);
+      ah.setAttribute('class','g-dep');svg.appendChild(ah);
+    });
+  });
+}
+window._evdeps=${JSON.stringify(list.map(ev=>({id:ev.id,deps:ev.deps||[]})))};
+window.onload=()=>{drawD();setTimeout(()=>window.print(),150);};
+<\/script>
+</body></html>`;
+  const w=window.open('','_blank',orient==='landscape'?'width=1250,height=900':'width=1100,height=800');
+  if(w){w.document.write(html);w.document.close();}
+  else toast('Pop-up blocked — allow pop-ups and try again','warn');
+}
+
 function doExportPDF(){
   const orient=document.getElementById('pdfOrient').value;
   const withStats=document.getElementById('pdfStats').checked;
+  const pdfView=document.getElementById('pdfView').value;
   closeM('modPDF');
+  if(pdfView==='gantt'){doExportGanttPDF(orient);return;}
   const title=document.getElementById('projName').value||'Schedule';
   const wLabel=document.getElementById('wlabel').textContent;
   const calh=document.getElementById('calh').cloneNode(true);
@@ -2945,7 +3089,7 @@ const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'],MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const I18N_FR={
 // toolbar & tabs
-'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Task':'Tâche','Double-click to rename':'Double-cliquez pour renommer','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Task':'Tâche','View':'Vue','Week calendar':'Calendrier hebdo','Double-click to rename':'Double-cliquez pour renommer','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
 // modal subtitles
@@ -2984,7 +3128,7 @@ const I18N_FR={
 
 const I18N_ES={
 // toolbar & tabs
-'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Task':'Tarea','Double-click to rename':'Doble clic para renombrar','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Task':'Tarea','View':'Vista','Week calendar':'Calendario semanal','Double-click to rename':'Doble clic para renombrar','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Añadir una lista de tareas','Calendar Hours':'Horas visibles','Clear All Tasks':'Borrar todas las tareas','Cut Task':'Cortar una tarea','Daily Target Hours':'Objetivo de horas diario','Display Settings':'Preferencias de visualización','Export ICS':'Exportar a ICS','Export PDF':'Exportar a PDF','Keyboard Shortcuts':'Atajos de teclado','Load Schedule':'Cargar un horario','Remove Event':'Eliminar el evento','Save Schedule':'Guardar el horario','Start Over':'Empezar de nuevo','Welcome to Kairos':'Bienvenido a Kairos',
 // modal subtitles
@@ -3487,7 +3631,24 @@ function refreshScheduleText(){
 
 function shareEmail(){
   refreshScheduleText();
-  const txt=document.getElementById('aiScheduleText').value;
+  let txt=document.getElementById('aiScheduleText').value;
+  if(VIEW==='gantt'){
+    const lines=S.events.filter(ev=>catOn(ev.cat)&&showDays(ev).some(di=>di>=0&&di<7)).map(ev=>{
+      const de=(ev.dayEnd!=null&&ev.dayEnd>ev.day)?ev.dayEnd:null;
+      let when;
+      if(de!=null){
+        const s0=startOf(ev,ev.day);
+        when=`${DAYS[ev.day]} ${ft(s0)} \u2192 ${DAYS[de]} ${ft(s0+ev.dur)}`;
+      } else {
+        const di=Math.min(...showDays(ev).filter(d=>d>=0&&d<7));
+        const s0=startOf(ev,di);
+        when=`${DAYS[di]} ${ft(s0)}\u2013${ft(s0+ev.dur)}`;
+      }
+      const deps=(ev.deps||[]).map(d=>{const p=S.events.find(x=>x.id===d);return p?p.name:null;}).filter(Boolean);
+      return `- ${ev.milestone?'\u25c6 ':''}${ev.name} [${ev.cat}] ${when}${deps.length?'  \u2190 '+t('Depends on')+': '+deps.join(', '):''}`;
+    });
+    txt+='\n\n\u2014 GANTT \u2014\n'+lines.join('\n');
+  }
   const title=document.getElementById('projName').value||'Schedule';
   const wl=document.getElementById('wlabel').textContent||'';
   location.href='mailto:?subject='+encodeURIComponent(title+' — '+wl)+'&body='+encodeURIComponent(txt);
