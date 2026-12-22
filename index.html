@@ -105,6 +105,11 @@ body.no-we .dcol[data-day="5"],body.no-we .dcol[data-day="6"]{display:none!impor
 .g-bar{position:absolute;top:8px;height:21px;border-radius:5px;cursor:pointer;min-width:6px;overflow:hidden}
 .g-bar:hover{outline:2px solid var(--acc)}
 .g-bar span{font-family:var(--font-block);font-size:9px;color:#fff;padding:0 5px;line-height:21px;white-space:nowrap;display:block}
+.g-bar.ms{width:17px!important;height:17px;top:10px;border-radius:2px;transform:rotate(45deg);background:#F2A028!important;box-shadow:0 0 0 2px var(--cal)}
+.g-bar.ms span{display:none}
+.g-now{position:absolute;top:-9px;bottom:-9px;width:2px;background:var(--acc);pointer-events:none;z-index:1}
+.g-lnk{position:absolute;right:-5px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--selbg);color:var(--selfg);font-size:10px;line-height:15px;text-align:center;cursor:crosshair;opacity:0;transition:opacity .12s}
+.g-bar:hover .g-lnk{opacity:1}
 #gdepsvg{position:absolute;inset:0;pointer-events:none;overflow:visible}
 path.g-dep{fill:none;stroke:var(--ctx);stroke-width:1.5}
 polygon.g-dep{fill:var(--ctx);stroke:none}
@@ -444,7 +449,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <button class="xbtn" id="mailBtn" title="Send the schedule by email">✉ Share</button>
     <button class="xbtn" id="notifBtn" title="Enable browser reminders (10 min before each event)">🔕</button>
     <button class="xbtn" onclick="openM('modKeys')" title="Keyboard shortcuts (?)">⌨</button>
-    <button class="xbtn" onclick="openSettings()" title="Display settings (weekend, fonts)">⚙</button>
+    <button class="xbtn" onclick="openSettings()" title="Display settings (weekend, fonts)" style="font-size:19px;padding:7px 12px">⚙</button>
     <button class="xbtn" onclick="openM('modTut')" title="Quick tutorial">? Tutorial</button>
     <button class="xbtn" onclick="openAI()" title="AI assistant guide" style="color:#7B6DD9;border-color:rgba(123,109,217,.35)">✦ AI</button>
   </div>
@@ -775,6 +780,10 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <label class="fl">Notes <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:9px">(optional)</span></label>
     <textarea class="fi" id="tNotes" rows="2" placeholder="Add details…" style="resize:vertical;min-height:60px"></textarea>
   </div>
+  <div class="fg" id="evMileFg" style="display:none">
+    <label class="fl">Milestone</label>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--ctx)"><input type="checkbox" id="evMile" style="cursor:pointer">◆</label>
+  </div>
   <div class="fg" id="evDepsFg" style="display:none">
     <label class="fl">Depends on</label>
     <div class="frow" style="margin-bottom:6px">
@@ -1058,6 +1067,10 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
     <div class="fg" style="width:92px">
       <label class="fl">Block size</label>
       <select class="fi" id="setFontFs" style="cursor:pointer"></select>
+    </div>
+    <div class="fg" style="flex:1">
+      <label class="fl">Calendar &amp; days font</label>
+      <select class="fi" id="setFontCal" style="cursor:pointer"></select>
     </div>
   </div>
   <div class="fact">
@@ -1392,13 +1405,31 @@ function rGantt(){
       const st=Math.max(s0,HS*60),en=Math.min(s0+ev.dur,HE*60);
       if(en<=st) return;
       const bar=document.createElement('div');
-      bar.className='g-bar';bar.dataset.gbar=ev.id;
-      bar.style.cssText=`left:${((di*(HE-HS)*60)+(st-HS*60))/span*100}%;width:${Math.max((en-st)/span*100,.6)}%;background:${CC(ev.cat)}`;
-      bar.innerHTML=`<span>${ft(st).replace(':00','')}–${ft(en).replace(':00','')} ${ev.name}</span>`;
+      bar.className='g-bar'+(ev.milestone?' ms':'');bar.dataset.gbar=ev.id;
+      if(ev.milestone){
+        bar.style.cssText=`left:${((di*(HE-HS)*60)+(st-HS*60))/span*100}%;margin-left:-8px;background:${CC(ev.cat)}`;
+      }else{
+        bar.style.cssText=`left:${((di*(HE-HS)*60)+(st-HS*60))/span*100}%;width:${Math.max((en-st)/span*100,.6)}%;background:${CC(ev.cat)}`;
+        bar.innerHTML=`<span>${ft(st).replace(':00','')}–${ft(en).replace(':00','')} ${ev.name}</span>`;
+      }
+      const lnk=document.createElement('div');
+      lnk.className='g-lnk';lnk.textContent='↔';lnk.title=t('Drag to another task to link it');
+      lnk.addEventListener('mousedown',e=>{e.stopPropagation();e.preventDefault();linkDrag={src:ev.id};document.body.style.cursor='crosshair';});
+      bar.appendChild(lnk);
       bar.addEventListener('dblclick',e=>{e.stopPropagation();closeMenu();openEditEv(ev.id);});
       bar.addEventListener('contextmenu',e=>{e.preventDefault();showMenu(e,ev.id);});
       trk.appendChild(bar);
     });
+    const now=new Date();
+    for(let di2=0;di2<7;di2++){
+      if(isToday(addD(S.ws,di2))){
+        const nm=Math.max(HS*60,Math.min(HE*60,di2===((now.getDay()+6)%7)?now.getHours()*60+now.getMinutes():HS*60));
+        const nl=document.createElement('div');
+        nl.className='g-now';
+        nl.style.left=((di2*(HE-HS)*60)+(nm-HS*60))/span*100+'%';
+        trk.appendChild(nl);
+      }
+    }
     row.appendChild(lbl);row.appendChild(trk);body.appendChild(row);
   });
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1445,6 +1476,22 @@ function depCreatesCycle(fromId,toId){
     if(e&&e.deps) stack.push(...e.deps);
   }
   return false;
+}
+let linkDrag=null;
+function linkUp(e){
+  const src=S.events.find(x=>x.id===linkDrag.src);
+  linkDrag=null;
+  document.body.style.cursor='';
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  const bar=el&&el.closest?el.closest('.g-bar'):null;
+  if(!bar||!src) return;
+  const dstId=parseInt(bar.dataset.gbar);
+  if(!dstId||dstId===src.id) return;
+  const dst=S.events.find(x=>x.id===dstId);if(!dst) return;
+  dst.deps=dst.deps||[];
+  if(dst.deps.includes(src.id)){toast('Dependency already exists','warn');return;}
+  if(depCreatesCycle(dstId,src.id)){toast('Circular dependency','err');return;}
+  snap();dst.deps.push(src.id);persistNow();drawDeps();toast('Dependency added','ok');
 }
 let _depDraft=[];
 function rDepUI(){
@@ -1519,7 +1566,7 @@ function mkBlock(ev,di,lt=0,wd=100){
   b.style.cssText=`top:${(sm-HS*60)*(HPX/60)}px;height:${Math.max(ev.dur*(HPX/60),22)}px;background:${CC(ev.cat)};left:calc(${lt}% + 2px);width:calc(${wd}% - 4px)`;
   const noteHtml=ev.notes?`<div class="eb-note">${ev.notes.split('\n')[0]}</div>`:'';
   b.innerHTML=`
-    <div class="eb-name">${ev.name}</div>
+    <div class="eb-name">${ev.milestone?'◆ ':''}${ev.name}</div>
     <div class="eb-time">${ft(sm)}–${ft(sm+ev.dur)}</div>
     ${noteHtml}
     <div class="eb-ics">${ev.done?'✓ ':''} ${ev.locked?'🔒':''} ${ev.recurring?'🔄':''}</div>
@@ -1934,6 +1981,7 @@ document.addEventListener('mousemove',e=>{
 });
 
 document.addEventListener('mouseup',e=>{
+  if(linkDrag){linkUp(e);return;}
   if(resize){
     if(resize.block) resize.block.style.outline='';
     snap();rEvents();rOutline();rHead();rWLabel();resize=null;return;
@@ -2145,6 +2193,7 @@ function openAdd(){
   selRec='';document.querySelectorAll('.rec-tog button').forEach(b=>b.classList.toggle('sel',b.dataset.v===''));
   document.getElementById('dowFg').style.display='none';
   document.getElementById('evTimeFg').style.display='none';
+  document.getElementById('evMileFg').style.display='none';
   document.getElementById('evDepsFg').style.display='none';
   document.getElementById('durLabel').textContent='Duration';
   rDowRow([]);
@@ -2164,6 +2213,7 @@ function openEditTask(tid){
   document.getElementById('dowFg').style.display=(selRec==='weekly'||selRec==='biweekly')?'block':'none';
   rDowRow(t.recDays||[]);
   document.getElementById('evTimeFg').style.display='none';
+  document.getElementById('evMileFg').style.display='none';
   document.getElementById('evDepsFg').style.display='none';
   document.getElementById('durLabel').textContent='Duration';
   _evEditId=null;
@@ -2191,6 +2241,8 @@ function openEditEv(eid){
   document.getElementById('evEndH').value=Math.floor(em/60);
   document.getElementById('evEndM').value=em%60;
   _depDraft=[...(ev.deps||[])];
+  document.getElementById('evMileFg').style.display='block';
+  document.getElementById('evMile').checked=!!ev.milestone;
   document.getElementById('evDepsFg').style.display='block';
   rDepUI();
   _evEditId=eid;
@@ -2209,7 +2261,7 @@ function saveForm(){
   if(eid.startsWith('ev:')){
     const ev=S.events.find(x=>x.id===parseInt(eid.slice(3)));
     if(ev){
-      ev.name=name;ev.dur=dur;ev.cat=selCat;ev.notes=notes;ev.recurring=selRec;ev.recDays=recDays;ev.deps=_depDraft.slice();
+      ev.name=name;ev.dur=dur;ev.cat=selCat;ev.notes=notes;ev.recurring=selRec;ev.recDays=recDays;ev.deps=_depDraft.slice();ev.milestone=document.getElementById('evMile').checked;
       // Apply start time if the time section was shown
       if(document.getElementById('evTimeFg').style.display!=='none'){
         const sh=parseInt(document.getElementById('evStartH').value)||0;
@@ -2850,7 +2902,7 @@ const DAYS_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYS_FR=['Lun','Mar','
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON_FR=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'],MON_ES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const I18N_FR={
 // toolbar & tabs
-'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Annuler','↪ Redo':'↪ Rétablir','✦ New':'✦ Nouveau','💾 Save':'💾 Enreg.','⬇ File':'⬇ Fichier','⬇ App':'⬇ App','📂 Load':'📂 Ouvrir','? Tutorial':'? Aide','✦ AI':'✦ IA','Today':'Aujourd’hui','Tasks':'Tâches','Outline':'Plan','Stats':'Stats','Theme':'Thème','Dark (default)':'Sombre (défaut)','Light':'Clair','Midnight blue':'Bleu nuit','At least one category must stay visible':'Au moins une catégorie doit rester visible','Show / hide category':'Afficher / masquer la catégorie','Event overlap':'Chevauchement des événements','Prevent (default)':'Empêcher (défaut)','Allow — shown side by side':'Autoriser — affichés côte à côte','✉ Share':'✉ Partager','📅 Week':'📅 Semaine','📊 Gantt':'📊 Gantt','Depends on':'Dépend de','Milestone':'Jalon','Drag to another task to link it':'Glissez vers une autre tâche pour la lier','Dependency added':'Dépendance ajoutée','Dependency already exists':'Dépendance déjà existante','＋ Add':'＋ Ajouter','Circular dependency':'Dépendance circulaire','Developed by Mduval with the help of Mistral Code':'Développé par Mduval avec l’aide de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos réalisé par Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Ajouter une liste de tâches','Calendar Hours':'Heures affichées','Clear All Tasks':'Effacer toutes les tâches','Cut Task':'Découper une tâche','Daily Target Hours':'Objectif d’heures quotidien','Display Settings':'Préférences d’affichage','Export ICS':'Exporter en ICS','Export PDF':'Exporter en PDF','Keyboard Shortcuts':'Raccourcis clavier','Load Schedule':'Charger un planning','Remove Event':'Supprimer l’événement','Save Schedule':'Enregistrer le planning','Start Over':'Recommencer','Welcome to Kairos':'Bienvenue dans Kairos',
 // modal subtitles
@@ -2889,7 +2941,7 @@ const I18N_FR={
 
 const I18N_ES={
 // toolbar & tabs
-'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
+'↩ Undo':'↩ Deshacer','↪ Redo':'↪ Rehacer','✦ New':'✦ Nuevo','💾 Save':'💾 Guardar','⬇ File':'⬇ Archivo','⬇ App':'⬇ App','📂 Load':'📂 Abrir','? Tutorial':'? Ayuda','✦ AI':'✦ IA','Today':'Hoy','Tasks':'Tareas','Outline':'Plan','Stats':'Estadísticas','Theme':'Tema','Dark (default)':'Oscuro (predeterminado)','Light':'Claro','Midnight blue':'Azul medianoche','At least one category must stay visible':'Debe permanecer visible al menos una categoría','Show / hide category':'Mostrar / ocultar categoría','Event overlap':'Superposición de eventos','Prevent (default)':'Impedir (predeterminado)','Allow — shown side by side':'Permitir — se muestran lado a lado','✉ Share':'✉ Compartir','📅 Week':'📅 Semana','📊 Gantt':'📊 Gantt','Depends on':'Depende de','Milestone':'Hito','Drag to another task to link it':'Arrastra hacia otra tarea para enlazarla','Dependency added':'Dependencia añadida','Dependency already exists':'La dependencia ya existe','＋ Add':'＋ Añadir','Circular dependency':'Dependencia circular','Developed by Mduval with the help of Mistral Code':'Desarrollado por Mduval con la ayuda de Mistral Code','A fork of Chronos by Aleksei Avgustin · 2026':'Un fork de Chronos realizado por Aleksei Avgustin · 2026',
 // h2 titles
 'Add a List of Tasks':'Añadir una lista de tareas','Calendar Hours':'Horas visibles','Clear All Tasks':'Borrar todas las tareas','Cut Task':'Cortar una tarea','Daily Target Hours':'Objetivo de horas diario','Display Settings':'Preferencias de visualización','Export ICS':'Exportar a ICS','Export PDF':'Exportar a PDF','Keyboard Shortcuts':'Atajos de teclado','Load Schedule':'Cargar un horario','Remove Event':'Eliminar el evento','Save Schedule':'Guardar el horario','Start Over':'Empezar de nuevo','Welcome to Kairos':'Bienvenido a Kairos',
 // modal subtitles
