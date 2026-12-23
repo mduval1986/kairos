@@ -159,9 +159,37 @@ Import it back with **📂 Load** (accepts `.json` and `.md`). Parsing accepts E
 
 ---
 
+## Local AI with Jan (jan.ai)
+
+Kairos can chat with your own local models through [Jan](https://jan.ai)'s OpenAI-compatible local server — everything stays on your computer. Open the **✦ AI** panel → **JAN · Local** tab.
+
+### One-time setup (Jan desktop, v0.8.8+)
+
+1. **Settings → Local API Server → ⚙ Configuration** and note the host/port (default `http://127.0.0.1:1337`).
+2. In **Trusted Hosts** (server stopped — fields are disabled while it runs), add:
+   `null, file://, localhost, 127.0.0.1`
+   (`null` and `file://` allow Kairos opened as a local file; add `http://localhost:8000` too if you serve Kairos with the bundled `serve-kairos.bat`).
+3. Keep the **CORS** toggle enabled.
+
+### Starting a session (order matters!)
+
+1. **Settings → Model Providers → Llama.cpp → Start** next to the model you want — this loads it into memory and registers the server route.
+2. **Only then** click **Start Server** in Local API Server.
+3. In Kairos: ✦ AI → JAN · Local → **↻** to load the model list, pick a model, write your request, **✦ Send to JAN**.
+
+Loading the model by chatting first (without starting it from the provider) leaves the server without a route and every request returns 404.
+
+### Tips
+
+- **Speed**: small instruct models are best. Reasoning models (Qwen 3.5) spend many tokens "thinking" first — expect **2–5 min** per answer on CPU. Gemma E2B/E4B are much faster for schedule generation.
+- **Import the result**: if the reply contains a task list in Kairos bulk format, use **⎘ Copy reply** then import it with the **List (⋮)** button in the task panel.
+- Quick health check from a terminal: `curl http://127.0.0.1:1337/v1/models`.
+
+---
+
 ## Version
 
-**v1.7** — see the Stats panel footer inside the app. Changelog highlights: Gantt multi-week, subtasks everywhere, Markdown I/O, themes, i18n (EN/FR/ES), multi-day tasks, PDF logo.
+**v1.8** — see the Stats panel footer inside the app. Changelog highlights: Gantt multi-week, subtasks everywhere, Markdown I/O, themes, i18n (EN/FR/ES), multi-day tasks, PDF logo, category palettes, Jan local AI integration.
 
 ---
 

@@ -773,7 +773,7 @@ kbd{display:inline-block;background:var(--pan2);border:1px solid var(--divc);bor
       </div>
       <div style="flex:1.4">
         <label class="fl">Model</label>
-        <input type="text" class="fi" id="janModel" list="janModelList" placeholder="e.g. Qwen3_5-9B-IQ4_XS" spellcheck="false" autocomplete="off">
+        <input type="text" class="fi" id="janModel" list="janModelList" placeholder="e.g. Qwen3_5-9B-IQ4_XS" spellcheck="false" autocomplete="off" onchange="JAN.model=this.value.trim();localStorage.setItem('kairos_jan_model',JAN.model)">
         <datalist id="janModelList"></datalist>
       </div>
       <button class="btn btn-s" onclick="janRefreshModels()" title="Refresh models" style="padding:8px 12px">↻</button>
@@ -3998,6 +3998,8 @@ function switchAITab(tab, btn){
     if(u&&!u.value.trim())u.value=JAN.url;
     const k=document.getElementById('janKey');
     if(k&&!k.value)k.value=JAN.key;
+    const m=document.getElementById('janModel');
+    if(m&&!m.value.trim()&&JAN.model)m.value=JAN.model;
     if(!document.getElementById('janModelList').options.length)janRefreshModels();
   }
   if(tab==='schedule') refreshScheduleText();
