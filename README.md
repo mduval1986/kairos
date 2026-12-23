@@ -168,14 +168,15 @@ Kairos can chat with your own local models through [Jan](https://jan.ai)'s OpenA
 1. **Settings → Local API Server → ⚙ Configuration** and note the host/port (default `http://127.0.0.1:1337`).
 2. In **Trusted Hosts** (server stopped — fields are disabled while it runs), add:
    `null, file://, localhost, 127.0.0.1`
-   (`null` and `file://` allow Kairos opened as a local file; add `http://localhost:8000` too if you serve Kairos with the bundled `serve-kairos.bat`).
+   (`null` and `file://` allow Kairos opened as a local file; add `http://localhost:8000` too if you launch Kairos with the bundled `serve-kairos.bat`).
 3. Keep the **CORS** toggle enabled.
 
 ### Starting a session (order matters!)
 
 1. **Settings → Model Providers → Llama.cpp → Start** next to the model you want — this loads it into memory and registers the server route.
 2. **Only then** click **Start Server** in Local API Server.
-3. In Kairos: ✦ AI → JAN · Local → **↻** to load the model list, pick a model, write your request, **✦ Send to JAN**.
+3. Double-click **`serve-kairos.bat`** — it starts the local server and opens Kairos in your browser automatically (needs Python; one-time install from the Microsoft Store).
+4. In Kairos: ✦ AI → JAN · Local → **↻** to load the model list, pick a model, write your request, **✦ Send to JAN**.
 
 Loading the model by chatting first (without starting it from the provider) leaves the server without a route and every request returns 404.
 

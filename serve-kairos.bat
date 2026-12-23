@@ -1,11 +1,17 @@
 @echo off
 cd /d "%~dp0"
-echo ============================================
-echo   Kairos - serveur local http://localhost:8000
-echo   Laisse cette fenetre ouverte, puis ouvre
-echo   http://localhost:8000/index.html dans ton navigateur
-echo   (Ctrl+C ou fermer la fenetre pour arreter)
-echo ============================================
+title Kairos - serveur local
+echo ================================================
+echo   Kairos demarre...
+echo   Ton navigateur va s'ouvrir tout seul sur
+echo   http://localhost:8000/index.html
+echo   Laisse cette fenetre ouverte pendant l'utilisation.
+echo   (Fermer cette fenetre = arreter Kairos)
+echo ================================================
+
+rem Ouvre le navigateur 2 secondes apres le lancement du serveur
+start "" cmd /c "timeout /t 2 /nobreak >nul & start "" http://localhost:8000/index.html"
+
 where py >nul 2>nul
 if %errorlevel%==0 (
   py -m http.server 8000
